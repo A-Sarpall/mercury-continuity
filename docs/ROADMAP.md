@@ -12,7 +12,7 @@ order the evidence suggests.
 - Ops: declare / preview / update / resolve incidents; dashboard; per-customer investigation;
   Mercury-owned queue; audited cancellation of confirmed duplicates; event inbox; audit log
 - Mercury-format event ingestion: signatures, redelivery, out-of-order, deferral, quarantine
-- Eight-step simulation with reset; 91 backend tests, 7 end-to-end tests
+- Eight-step simulation with reset; 98 backend tests, 7 end-to-end tests
 
 ## Not built, and why
 
@@ -23,7 +23,7 @@ order the evidence suggests.
 | Events API reconciliation polling | Needs a real event source; ingest is already idempotent, so it is a scheduler plus a cursor |
 | Notifications | A delivery channel for state that is already computed |
 | Audit of read access by ops | Writes are audited; reads are not |
-| Deployment | Not authorized; nothing is hosted |
+| Deployment | Prepared, not performed: per-visitor isolation, rate limits, Dockerfile, Render/Vercel/CI config ([DEPLOYMENT.md](DEPLOYMENT.md)). Awaiting the owner's review |
 
 ## Next (in order)
 

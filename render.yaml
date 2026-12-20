@@ -1,0 +1,26 @@
+# Render Blueprint for the Continuity API (free web service).
+# NOT applied: deployment requires the owner's review and approval (docs/DEPLOYMENT.md).
+# The image is built by .github/workflows/image.yml; Render only pulls and runs it.
+services:
+  - type: web
+    name: continuity-api
+    runtime: image
+    plan: free
+    image:
+      url: ghcr.io/OWNER/continuity-api:latest # replace OWNER before applying
+    healthCheckPath: /api/health
+    envVars:
+      - key: CONTINUITY_PUBLIC_DEMO
+        value: "1"
+      - key: DATABASE_URL # Neon connection string; set in the dashboard, never committed
+        sync: false
+      - key: CONTINUITY_ALLOWED_ORIGINS # e.g. https://continuity-demo.vercel.app
+        sync: false
+      - key: CONTINUITY_DB_POOL
+        value: "5"
+      - key: CONTINUITY_MAX_WORLDS
+        value: "150"
+      - key: CONTINUITY_WORLD_IDLE_MINUTES
+        value: "120"
+      - key: CONTINUITY_WEBHOOK_SECRET # unused in public mode (route disabled); set anyway
+        generateValue: true

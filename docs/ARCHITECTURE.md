@@ -158,6 +158,10 @@ flagged draft requires explicit acknowledgement (otherwise the API returns 409).
 
 ## Security model
 
+- **Public-demo isolation** (`CONTINUITY_PUBLIC_DEMO=1`). Each visitor has a private world: a
+  Postgres schema selected per transaction with `SET LOCAL search_path`. The id is server-issued and
+  validated, and worlds are capped, expire when idle and are rate-limited. See
+  [DEPLOYMENT.md](DEPLOYMENT.md). Locally there is one shared world in `public`.
 - **Authentication** is a demo stand-in. The persona id travels in `X-Demo-User`. There is no
   login, by design (the brief asked for one-click demo access). Everything downstream of `Actor`
   would be unchanged under real sessions.
@@ -208,6 +212,7 @@ flagged draft requires explicit acknowledgement (otherwise the API returns 409).
 | `RecoverySpec` | Each task rule; cancellation target rules; conditional pairs never route the replacement for cancellation |
 | `EventsSpec` (Postgres) | Duplicate delivery, out-of-order, stale, quarantine, gap deferral, update-before-create, signatures |
 | `ScenarioSpec` (Postgres) | The eight steps end to end; idempotent recompute; prevention path; authorization (404/403/409) |
+| `WorldSpec` (Postgres + HTTP) | Public-demo worlds: isolation, id validation, eviction, idle expiry, 400/410 contract, rate limit |
 | `MercurySpec` (mock HTTP + Postgres) | Sandbox adapter: schema validation, pagination, retries, GET-only, production URL refused, labelled import |
 | `web/src/lib/format.test.ts` | Dollar input → cents |
 | `web/e2e/demo.spec.ts` (Playwright) | Disclosure; full scenario; cross-interface consistency; reset; role limits; pre-send warning; the guided demo from outage to a prevented double payment |

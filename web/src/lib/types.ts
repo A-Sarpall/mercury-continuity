@@ -46,6 +46,8 @@ export interface Txn {
   amountCents: Cents
   direction: 'incoming' | 'outgoing'
   kind: string
+  /** 'simulation' (synthetic) or 'mercury_sandbox' (imported read-only from Mercury's sandbox) */
+  source: 'simulation' | 'mercury_sandbox'
   rail: string
   railLabel: string
   status: TxnStatus
@@ -112,7 +114,7 @@ export interface Account {
 }
 
 export interface Overview {
-  org: { id: string; name: string; industry: string }
+  org: { id: string; name: string; industry: string; description: string; dataSource: 'simulation' | 'mercury_sandbox' }
   now: string
   accounts: Account[]
   totals: { availableCents: Cents }

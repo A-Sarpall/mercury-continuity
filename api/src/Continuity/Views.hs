@@ -98,6 +98,7 @@ txnJson ctx (Entity k@(TxnKey tid) t) =
     , "amountCents" .= txnAmountCents t
     , "direction" .= (if txnAmountCents t < 0 then "outgoing" else "incoming" :: Text)
     , "kind" .= txnKind t
+    , "source" .= txnSource t
     , "rail" .= txnRail t
     , "railLabel" .= capitalize (railName (txnRail t))
     , "status" .= txnStatus t
@@ -212,10 +213,11 @@ me a = do
 -- | Demo personas shown in the persona switcher (hand-crafted orgs only).
 personas :: DB Value
 personas = do
-  users <- selectList [AppUserId <-. map AppUserKey ["halcyon-priya", "halcyon-marcus", "fernway-daniel", "tallgrass-rosa", "orbital-ines", "marrow-eli", "ops-jordan", "ops-sam"]] []
+  -- The demo personas, plus the viewer for a local Mercury sandbox import if one exists.
+  let order = ["halcyon-priya", "halcyon-marcus", "fernway-daniel", "tallgrass-rosa", "orbital-ines", "marrow-eli", "sandbox-viewer", "ops-jordan", "ops-sam"] :: [Text]
+  users <- selectList [AppUserId <-. map AppUserKey order] []
   orgs <- Map.fromList . map (\(Entity k o) -> (k, o)) <$> selectList [] []
-  let order = ["halcyon-priya", "halcyon-marcus", "fernway-daniel", "tallgrass-rosa", "orbital-ines", "marrow-eli", "ops-jordan", "ops-sam"] :: [Text]
-      rank e = length (takeWhile (/= unAppUserKey (entityKey e)) order)
+  let rank e = length (takeWhile (/= unAppUserKey (entityKey e)) order)
   pure (toArray [userJson e (appUserOrgId (entityVal e) >>= (`Map.lookup` orgs)) | e <- sortOn rank users])
 
 -- Customer --------------------------------------------------------------------------
@@ -259,7 +261,14 @@ customerOverview a = do
       openTasks = [t | Entity _ t <- tasks, recoveryTaskStatus t == "open"]
   pure $
     object
-      [ "org" .= object ["id" .= unOrganizationKey org, "name" .= fmap organizationName orgRow, "industry" .= fmap organizationIndustry orgRow]
+      [ "org"
+          .= object
+            [ "id" .= unOrganizationKey org
+            , "name" .= fmap organizationName orgRow
+            , "industry" .= fmap organizationIndustry orgRow
+            , "description" .= fmap organizationDescription orgRow
+            , "dataSource" .= (if unOrganizationKey org == "mercury-sandbox" then "mercury_sandbox" else "simulation" :: Text)
+            ]
       , "now" .= now
       , "accounts" .= map snd accountRows
       , "totals" .= object ["availableCents" .= sum (map fst accountRows)]

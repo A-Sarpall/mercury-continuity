@@ -48,7 +48,7 @@ Conventions:
 ### Operations
 | Table | Notes |
 |---|---|
-| `audit_log` | `at`, `actor_id`, `actor_type` (`user`, `system`, `event`, `simulation`), `org_id`, `action`, `entity_type`, `entity_id`, `summary`, `before`/`after` jsonb. Written in the same transaction as the change |
+| `audit_log` | `at`, `actor_id`, `actor_type` (`user`, `system`, `webhook`, `simulation`), `org_id`, `action`, `entity_type`, `entity_id`, `summary`, `before`/`after` jsonb. Written in the same transaction as the change |
 | `simulation_state` | A single row: simulated `now`, `completed_steps`, `seed_version` |
 
 ## Invariants

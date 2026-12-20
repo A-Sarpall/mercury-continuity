@@ -38,7 +38,10 @@ export default function TxnTable({ rows, linkBase = '/transactions', compact, sh
                     {t.direction === 'incoming' ? <IconArrowIn size={13} /> : <IconArrowOut size={13} />}
                   </span>
                   <div className="min-w-0">
-                    <div className="truncate font-medium text-ink">{t.counterpartyName}</div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate font-medium text-ink">{t.counterpartyName}</span>
+                      {!compact && t.source === 'mercury_sandbox' && <Chip tone="info" title="Imported read-only from the Mercury sandbox API">Sandbox import</Chip>}
+                    </div>
                     {!compact && t.externalMemo && <div className="truncate text-xs text-ink-4">{t.externalMemo}</div>}
                   </div>
                 </div>

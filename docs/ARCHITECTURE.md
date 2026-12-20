@@ -77,7 +77,9 @@ The simulator produces its payment activity by signing and delivering events thr
 path. Event ids are deterministic (UUIDv5), so replaying a step's events yields `duplicate_delivery`,
 not a second application.
 
-Mercury's sandbox does not offer webhooks. A production integration would also poll the Events API
+Mercury's sandbox does not offer webhooks. A separate, local-only CLI (`continuity-sandbox`,
+`Continuity.Mercury.*`) reads accounts and transactions from the sandbox with GET requests and maps
+them into the same tables, labelled `source = mercury_sandbox`; see [SANDBOX.md](SANDBOX.md). A production integration would also poll the Events API
 (90-day retention) to reconcile missed deliveries. Because ingestion is idempotent, the same
 `ingest` function serves both paths.
 
@@ -206,5 +208,6 @@ flagged draft requires explicit acknowledgement (otherwise the API returns 409).
 | `RecoverySpec` | Each task rule; cancellation target rules; conditional pairs never route the replacement for cancellation |
 | `EventsSpec` (Postgres) | Duplicate delivery, out-of-order, stale, quarantine, gap deferral, update-before-create, signatures |
 | `ScenarioSpec` (Postgres) | The eight steps end to end; idempotent recompute; prevention path; authorization (404/403/409) |
+| `MercurySpec` (mock HTTP + Postgres) | Sandbox adapter: schema validation, pagination, retries, GET-only, production URL refused, labelled import |
 | `web/src/lib/format.test.ts` | Dollar input → cents |
 | `web/e2e/demo.spec.ts` (Playwright) | Disclosure; full scenario; cross-interface consistency; reset; role limits; pre-send warning |

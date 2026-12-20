@@ -39,6 +39,9 @@ library
     Continuity.Simulation.Scenario
     Continuity.Views
     Continuity.Api
+    Continuity.Mercury.Types
+    Continuity.Mercury.Client
+    Continuity.Mercury.Import
   build-depends:
       base >=4.17 && <5
     , aeson >=2.1
@@ -46,6 +49,8 @@ library
     , containers
     , crypton
     , esqueleto >=3.5
+    , http-client >=0.7
+    , http-client-tls >=0.3
     , http-media
     , http-types
     , memory
@@ -74,11 +79,20 @@ executable continuity-api
   ghc-options:      -threaded -rtsopts
   build-depends:    base, continuity, bytestring, monad-logger, persistent, persistent-postgresql, warp
 
+executable continuity-sandbox
+  import:           shared
+  hs-source-dirs:   app
+  main-is:          Sandbox.hs
+  ghc-options:      -threaded
+  build-depends:    base, continuity, bytestring, containers, monad-logger, persistent-postgresql, text, time
+
 test-suite spec
   import:           shared
   type:             exitcode-stdio-1.0
   hs-source-dirs:   test
   main-is:          Spec.hs
+  -- threaded RTS: the sandbox-client tests run a mock HTTP server in-process
+  ghc-options:      -threaded
   other-modules:
     MoneySpec
     StateMachineSpec
@@ -87,6 +101,7 @@ test-suite spec
     RecoverySpec
     EventsSpec
     ScenarioSpec
+    MercurySpec
     TestDb
   build-depends:
       base
@@ -95,6 +110,10 @@ test-suite spec
     , bytestring
     , containers
     , hspec
+    , http-client
+    , http-types
+    , wai
+    , warp
     , persistent
     , persistent-postgresql
     , esqueleto

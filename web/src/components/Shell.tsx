@@ -52,7 +52,10 @@ export default function Shell() {
       <div className="flex items-center justify-center gap-2 bg-ink px-4 py-1.5 text-center text-xs text-white/85">
         <IconFlask size={13} />
         <span>
-          <strong className="font-medium text-white">Independent prototype.</strong> Not affiliated with or endorsed by Mercury. All companies, people and payments are simulated. No real money moves.
+          <strong className="font-medium text-white">Independent prototype.</strong> Not affiliated with or endorsed by Mercury.{' '}
+          {me.data?.orgId === 'mercury-sandbox'
+            ? "You are viewing data imported read-only from Mercury's sandbox (test environment). No real money moves."
+            : 'All companies, people and payments are simulated. No real money moves.'}
         </span>
       </div>
 
@@ -110,10 +113,17 @@ export default function Shell() {
               {personas.data && (
                 <>
                   <optgroup label="Business customers">
-                    {personas.data.filter((p) => p.interface === 'customer').map((p) => (
+                    {personas.data.filter((p) => p.interface === 'customer' && p.orgId !== 'mercury-sandbox').map((p) => (
                       <option key={p.id} value={p.id}>{p.name} · {p.orgName} ({p.role})</option>
                     ))}
                   </optgroup>
+                  {personas.data.some((p) => p.orgId === 'mercury-sandbox') && (
+                    <optgroup label="Imported (Mercury sandbox, read-only)">
+                      {personas.data.filter((p) => p.orgId === 'mercury-sandbox').map((p) => (
+                        <option key={p.id} value={p.id}>{p.name} · {p.orgName}</option>
+                      ))}
+                    </optgroup>
+                  )}
                   <optgroup label="Internal operations">
                     {personas.data.filter((p) => p.interface === 'ops').map((p) => (
                       <option key={p.id} value={p.id}>{p.name} · {p.role === 'ops_lead' ? 'Incident lead' : 'Ops agent'}</option>

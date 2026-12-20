@@ -26,6 +26,14 @@ export default function Overview() {
             subtitle={`${d.org.name} · ${d.org.industry}`}
             actions={<Button variant="primary" onClick={() => setSending(true)}><IconSend size={14} /> Send payment</Button>}
           />
+          {d.org.dataSource === 'mercury_sandbox' && (
+            <div className="mb-4 rounded-xl border border-info/25 bg-info-soft px-4 py-3 text-sm text-ink-2">
+              <strong className="font-semibold text-ink">Imported from the Mercury sandbox.</strong> These accounts and transactions were read
+              (GET only) from Mercury's test environment and mapped into Continuity's model. They are not simulated, and they are not real
+              money. Mercury's API doesn't say which partner bank holds an account, so incident impact isn't computed for this data.
+              <div className="mt-1 text-xs text-ink-4">{d.org.description}</div>
+            </div>
+          )}
           {d.incidents.filter((i) => i.incident.status !== 'resolved' || i.impact.transactions > 0).slice(0, 2).map(({ incident, impact }) => (
             <Link
               key={incident.id}
@@ -149,7 +157,7 @@ function FiveQuestions({ d, tasks }: { d: OverviewT; tasks: Task[] }) {
     },
     {
       q: 'Which payments need me to act?',
-      a: open.length === 0 ? (mercury.length ? `Nothing for you. Mercury is handling ${mercury.length} step${mercury.length > 1 ? 's' : ''}.` : 'Nothing. Delayed payments will complete on their own.') : `${open.length} step${open.length > 1 ? 's' : ''}: ${open[0].title}${open.length > 1 ? `, and ${open.length - 1} more` : ''}.`,
+      a: open.length === 0 ? (mercury.length ? `Nothing for you. Mercury is handling ${mercury.length} step${mercury.length > 1 ? 's' : ''}.` : 'Nothing. Delayed payments will complete on their own.') : `${open.length} step${open.length > 1 ? 's' : ''}: ${open[0].title.replace(/\.$/, '')}${open.length > 1 ? `, and ${open.length - 1} more` : ''}.`,
       to: '/recovery',
     },
     {

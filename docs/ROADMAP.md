@@ -12,14 +12,14 @@ order the evidence suggests.
 - Ops: declare / preview / update / resolve incidents; dashboard; per-customer investigation;
   Mercury-owned queue; audited cancellation of confirmed duplicates; event inbox; audit log
 - Mercury-format event ingestion: signatures, redelivery, out-of-order, deferral, quarantine
-- Eight-step simulation with reset; 68 backend tests, 6 end-to-end tests
+- Eight-step simulation with reset; 88 backend tests, 6 end-to-end tests
 
 ## Not built, and why
 
 | Item | Why not yet |
 |---|---|
 | Real authentication and sessions | The brief asked for no-login demo access. `Actor` is the seam where sessions would go |
-| Mercury sandbox importer (read-only) | The sandbox has no webhooks and the API has no partner-bank field, so imported data couldn't drive incident impact. It would only show that the transaction model maps (`.env.example` reserves `MERCURY_SANDBOX_TOKEN`) |
+| Live sandbox verification | The read-only importer is built and tested against documented-shape fixtures and a mock server ([SANDBOX.md](SANDBOX.md)). It has not been run against the real sandbox, which needs a token |
 | Events API reconciliation polling | Needs a real event source; ingest is already idempotent, so it is a scheduler plus a cursor |
 | Notifications | A delivery channel for state that is already computed |
 | Audit of read access by ops | Writes are audited; reads are not |

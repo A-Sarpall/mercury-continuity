@@ -1,0 +1,124 @@
+{
+ "transactions": [
+  {
+   "id": "00000000-0000-4000-8000-000000000001",
+   "accountId": "6c1f6a8e-0d1b-4c7e-9a40-1d2a3b4c5d01",
+   "amount": 50000.0,
+   "createdAt": "2026-11-02T14:00:00Z",
+   "estimatedDeliveryDate": "2026-11-02T14:00:00Z",
+   "status": "sent",
+   "counterpartyId": "aaaaaaaa-0000-4000-8000-000000000003",
+   "counterpartyName": "Seed Investor LP",
+   "counterpartyNickname": null,
+   "kind": "externalTransfer",
+   "dashboardLink": "https://sandbox.mercury.com/transactions/x",
+   "compliantWithReceiptPolicy": true,
+   "hasGeneratedReceipt": false,
+   "glAllocations": [],
+   "attachments": [],
+   "relatedTransactions": [],
+   "postedAt": "2026-11-02T14:00:00Z",
+   "failedAt": null,
+   "reasonForFailure": null,
+   "bankDescription": null,
+   "externalMemo": null,
+   "note": null,
+   "trackingNumber": null,
+   "details": {
+    "electronicRoutingInfo": {
+     "accountNumber": "1234",
+     "routingNumber": "011000015",
+     "bankName": "Fixture Bank",
+     "electronicAccountType": "businessChecking"
+    },
+    "domesticWireRoutingInfo": null,
+    "internationalWireRoutingInfo": null,
+    "address": null,
+    "creditCardInfo": null,
+    "debitCardInfo": null
+   },
+   "currencyExchangeInfo": null
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000002",
+   "accountId": "6c1f6a8e-0d1b-4c7e-9a40-1d2a3b4c5d01",
+   "amount": -12400.0,
+   "createdAt": "2026-11-20T15:00:00Z",
+   "estimatedDeliveryDate": "2026-11-20T15:00:00Z",
+   "status": "sent",
+   "counterpartyId": "aaaaaaaa-0000-4000-8000-000000000001",
+   "counterpartyName": "Anvil Parts Co.",
+   "counterpartyNickname": null,
+   "kind": "outgoingPayment",
+   "dashboardLink": "https://sandbox.mercury.com/transactions/x",
+   "compliantWithReceiptPolicy": true,
+   "hasGeneratedReceipt": false,
+   "glAllocations": [],
+   "attachments": [],
+   "relatedTransactions": [],
+   "postedAt": "2026-11-20T18:00:00Z",
+   "failedAt": null,
+   "reasonForFailure": null,
+   "bankDescription": null,
+   "externalMemo": "INV-7781 brackets",
+   "note": null,
+   "trackingNumber": null,
+   "details": {
+    "electronicRoutingInfo": null,
+    "domesticWireRoutingInfo": {
+     "bankName": "Fixture Bank",
+     "accountNumber": "1234",
+     "routingNumber": "011000015",
+     "address": null
+    },
+    "internationalWireRoutingInfo": null,
+    "address": null,
+    "creditCardInfo": null,
+    "debitCardInfo": null
+   },
+   "currencyExchangeInfo": null
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000003",
+   "accountId": "6c1f6a8e-0d1b-4c7e-9a40-1d2a3b4c5d01",
+   "amount": -9800.5,
+   "createdAt": "2026-12-08T15:00:00Z",
+   "estimatedDeliveryDate": "2026-12-08T15:00:00Z",
+   "status": "pending",
+   "counterpartyId": "aaaaaaaa-0000-4000-8000-000000000001",
+   "counterpartyName": "Anvil Parts Co.",
+   "counterpartyNickname": null,
+   "kind": "outgoingPayment",
+   "dashboardLink": "https://sandbox.mercury.com/transactions/x",
+   "compliantWithReceiptPolicy": true,
+   "hasGeneratedReceipt": false,
+   "glAllocations": [],
+   "attachments": [],
+   "relatedTransactions": [],
+   "postedAt": null,
+   "failedAt": null,
+   "reasonForFailure": null,
+   "bankDescription": null,
+   "externalMemo": "INV-7790 brackets",
+   "note": null,
+   "trackingNumber": null,
+   "details": {
+    "electronicRoutingInfo": null,
+    "domesticWireRoutingInfo": {
+     "bankName": "Fixture Bank",
+     "accountNumber": "1234",
+     "routingNumber": "011000015",
+     "address": null
+    },
+    "internationalWireRoutingInfo": null,
+    "address": null,
+    "creditCardInfo": null,
+    "debitCardInfo": null
+   },
+   "currencyExchangeInfo": null
+  }
+ ],
+ "page": {
+  "nextPage": "00000000-0000-4000-8000-000000000003"
+ }
+}

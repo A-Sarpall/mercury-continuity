@@ -52,7 +52,7 @@ directly, so export them, for example with `set -a; source .env; set +a`.
 ## Tests
 
 ```bash
-(cd api && cabal test)                 # 68 hspec examples: domain rules, event processing, the scenario, authorization
+(cd api && cabal test)                 # 88 hspec examples: domain rules, events, scenario, authorization, sandbox adapter
 (cd web && npm test)                   # unit tests (money parsing)
 (cd web && npx playwright test)        # 6 end-to-end tests through the UI (API must be running)
 ```
@@ -73,14 +73,17 @@ job posting. Design notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | [DATABASE.md](docs/DATABASE.md) | Schema and invariants |
 | [DECISIONS.md](docs/DECISIONS.md) | Decision log with alternatives considered |
 | [METRICS.md](docs/METRICS.md) | What success would mean and how it would be measured. No results are claimed. |
+| [SANDBOX.md](docs/SANDBOX.md) | The optional read-only Mercury sandbox import: safety, token setup, limitations |
 | [ROADMAP.md](docs/ROADMAP.md) | What is not built, and what would come next |
 | [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | A 7-minute walkthrough |
 
 ## What this is not
 
-- It is not connected to Mercury. Mercury's sandbox has no webhooks and its API has no partner-bank
-  field ([RESEARCH.md §5](docs/RESEARCH.md#5-api-capabilities-and-limits-relevant-to-the-build)), so
-  the incident view only makes sense as an *internal* Mercury feature. The prototype simulates that
+- It is not connected to Mercury's production systems. An optional, local-only CLI can import accounts
+  and transactions read-only from Mercury's **sandbox** ([SANDBOX.md](docs/SANDBOX.md)), but the
+  sandbox has no webhooks and the API has no partner-bank field
+  ([RESEARCH.md §5](docs/RESEARCH.md#5-api-capabilities-and-limits-relevant-to-the-build)), so the
+  incident view only makes sense as an *internal* Mercury feature. The prototype simulates that
   internal view, using Mercury's documented event format.
 - It is not evidence that customers were harmed in a particular way. Mercury's status page documents
   the *risk* of paying twice, and a few customers reported publicly that they couldn't tell what was

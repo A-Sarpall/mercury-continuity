@@ -1,0 +1,54 @@
+{
+  "accounts": [
+    {
+      "id": "6c1f6a8e-0d1b-4c7e-9a40-1d2a3b4c5d01",
+      "accountNumber": "202212340001",
+      "routingNumber": "091311229",
+      "name": "Mercury Checking ••0001",
+      "nickname": "Operating",
+      "status": "active",
+      "type": "mercury",
+      "kind": "checking",
+      "createdAt": "2026-01-05T15:00:00Z",
+      "availableBalance": 120450.25,
+      "currentBalance": 125450.25,
+      "canReceiveTransactions": true,
+      "canSendRealTimePayments": false,
+      "legalBusinessName": "Fixture Labs Inc.",
+      "dashboardLink": "https://sandbox.mercury.com/accounts/fixture"
+    },
+    {
+      "id": "6c1f6a8e-0d1b-4c7e-9a40-1d2a3b4c5d02",
+      "accountNumber": "202212340002",
+      "routingNumber": "091311229",
+      "name": "Mercury Savings ••0002",
+      "nickname": null,
+      "status": "archived",
+      "type": "mercury",
+      "kind": "savings",
+      "createdAt": "2026-01-05T15:00:00Z",
+      "availableBalance": 0,
+      "currentBalance": 0,
+      "canReceiveTransactions": false,
+      "canSendRealTimePayments": false,
+      "legalBusinessName": "Fixture Labs Inc.",
+      "dashboardLink": "https://sandbox.mercury.com/accounts/fixture2"
+    },
+    {
+      "id": "6c1f6a8e-0d1b-4c7e-9a40-1d2a3b4c5d03",
+      "accountNumber": "99887766",
+      "routingNumber": "021000021",
+      "name": "External bank",
+      "status": "active",
+      "type": "external",
+      "kind": "externalChecking",
+      "createdAt": "2026-01-05T15:00:00Z",
+      "availableBalance": 0,
+      "currentBalance": 0,
+      "canSendRealTimePayments": false,
+      "legalBusinessName": "Fixture Labs Inc.",
+      "dashboardLink": "https://sandbox.mercury.com/accounts/fixture3"
+    }
+  ],
+  "page": {}
+}

@@ -265,6 +265,7 @@ precheckPayment a d = do
         , "summary" .= D.riskSummary m
         , "reasons" .= D.reasons m
         , "counterEvidence" .= D.counterEvidence m
+        , "conditional" .= D.conditional m
         , "existing"
             .= object
               [ "status" .= txnStatus t
@@ -519,7 +520,7 @@ opsCancelTransaction a tid reason = do
       ([DuplicateCaseOrgId ==. txnOrgId t, DuplicateCaseStatus ==. "confirmed", DuplicateCaseTxnAId ==. TxnKey tid]
         ||. [DuplicateCaseOrgId ==. txnOrgId t, DuplicateCaseStatus ==. "confirmed", DuplicateCaseTxnBId ==. TxnKey tid])
       []
-  Entity _ c <- maybe (conflict "Cancellation requires a customer-confirmed duplicate on this payment.") pure confirmed
+  Entity (DuplicateCaseKey caseId) c <- maybe (conflict "Cancellation requires a customer-confirmed duplicate on this payment.") pure confirmed
   -- Same rule the recovery checklist uses: never the customer's legitimate replacement.
   let otherId = if unTxnKey (duplicateCaseTxnAId c) == tid then unTxnKey (duplicateCaseTxnBId c) else unTxnKey (duplicateCaseTxnAId c)
   other <- maybe (notFound "Not found.") pure =<< get (TxnKey otherId)
@@ -534,6 +535,12 @@ opsCancelTransaction a tid reason = do
       { Audit.eBefore = Just (object ["status" .= ("pending" :: Text)])
       , Audit.eAfter = Just (object ["status" .= ("cancelled" :: Text), "eventOutcome" .= Ev.irOutcome r])
       }
+  -- This cancellation is what the checklist step asked for: credit it to the operator, rather
+  -- than letting recompute retire it as "no longer needed".
+  now <- getNow
+  updateWhere
+    [RecoveryTaskOrgId ==. txnOrgId t, RecoveryTaskDedupeKey ==. ("cancel_duplicate:" <> caseId), RecoveryTaskStatus ==. "open"]
+    [RecoveryTaskStatus =. "done", RecoveryTaskCompletedBy =. Just (actorId a), RecoveryTaskCompletedAt =. Just now]
   recomputeOrg (txnOrgId t)
 
 opsCompleteTask :: Actor -> Text -> Maybe Text -> DB ()

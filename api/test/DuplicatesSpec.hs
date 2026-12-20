@@ -64,6 +64,9 @@ spec = do
       confidence m `shouldBe` "medium"
       score m `shouldSatisfy` (< highThreshold defaultConfig)
       signals m `shouldContain` ["originator_retry"]
+    it "does not claim a cancelled original will still complete" $ do
+      let Just m = eval drawdown ach
+      map detail (reasons m) `shouldSatisfy` all (not . T.isInfixOf "still completes")
 
   describe "legitimate payments are not flagged" $ do
     it "ignores monthly rent of the same amount" $ do

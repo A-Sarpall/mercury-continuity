@@ -283,7 +283,7 @@ generate now txns obligations impacts duplicates auths =
                       ))
                       { tsOwner = "mercury"
                       , tsOwnerRole = "ops"
-                      , tsDueAt = tvEta target
+                      , tsDueAt = max now <$> tvEta target -- as soon as possible; never already overdue
                       , tsPriority = 1
                       , tsTxnId = Just (tvId target)
                       , tsDuplicateId = Just (dvId d)

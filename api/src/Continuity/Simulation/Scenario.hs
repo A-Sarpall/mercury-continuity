@@ -218,9 +218,20 @@ run "manual_replacement" lg = do
       _ -> pure ()
 run "duplicate_request" lg = do
   setClock (utc 2026 12 9 19 30)
-  marcusAsAdmin <- actor "halcyon-priya"
-  _ <- A.sendPayment marcusAsAdmin (A.PaymentDraft (uid ["halcyon", "account", "operating"]) (uid ["halcyon", "cp", "kestrel"]) 48_250_00 "ach" "INV-2231 chassis parts - resent by ACH, wire delayed") True
-  note lg "Halcyon re-sends Kestrel invoice INV-2231 ($48,250.00) by ACH while the original wire is still queued at the partner bank."
+  priya <- actor "halcyon-priya"
+  -- The guided demo invites the visitor to make this payment themselves. If they did, don't add a third.
+  already <-
+    count
+      [ TxnOrgId ==. OrganizationKey "halcyon"
+      , TxnCounterpartyId ==. Just (CounterpartyKey (uid ["halcyon", "cp", "kestrel"]))
+      , TxnRail ==. "ach"
+      , TxnStatus <-. ["pending", "sent"]
+      ]
+  if already > 0
+    then note lg "Halcyon already re-sent Kestrel invoice INV-2231 by ACH (from the guided demo) while the original wire is still queued."
+    else do
+      _ <- A.sendPayment priya (A.PaymentDraft (uid ["halcyon", "account", "operating"]) (uid ["halcyon", "cp", "kestrel"]) 48_250_00 "ach" "INV-2231 chassis parts - resent by ACH, wire delayed") True
+      note lg "Halcyon re-sends Kestrel invoice INV-2231 ($48,250.00) by ACH while the original wire is still queued at the partner bank."
   rosa <- actor "tallgrass-rosa"
   _ <- A.sendPayment rosa (A.PaymentDraft (uid ["tallgrass", "account", "operating"]) (uid ["tallgrass", "cp", "morrow"]) 4_860_00 "ach" "INV-0877 (check delayed)") True
   note lg "Tallgrass pays Morrow Print Works invoice INV-0877 by ACH while the original check is still waiting to be printed."

@@ -270,7 +270,8 @@ evaluatePair cfg history p q = do
         [ Reason
             "replacement_pattern"
             ( "The " <> railLabel (pfRail a) <> " was affected by an incident and " <> withArticle (railLabel (pfRail b))
-                <> " to the same recipient followed: a typical manual replacement. If the original still completes, the recipient is paid twice."
+                <> " to the same recipient followed: a typical manual replacement."
+                <> (if isDeadStatus (pfStatus a) then "" else " If the original still completes, the recipient is paid twice.")
             )
             15
         | pfRail p /= pfRail q

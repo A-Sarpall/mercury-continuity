@@ -25,6 +25,8 @@ module Continuity.Views
 import Continuity.Actions (Actor, isOps)
 import Continuity.App
 import Continuity.Domain.Recovery (railName)
+import Continuity.Domain.Recovery qualified as R
+import Continuity.Services (txnView)
 import Continuity.Json
 import Continuity.Model
 import Continuity.Money
@@ -434,6 +436,12 @@ duplicateJson ctx txns (Entity (DuplicateCaseKey cid) c) =
     , "detectedAt" .= duplicateCaseDetectedAt c
     , "transactionIds" .= [unTxnKey (duplicateCaseTxnAId c), unTxnKey (duplicateCaseTxnBId c)]
     , "transactions" .= [txnJson ctx e | k <- [duplicateCaseTxnAId c, duplicateCaseTxnBId c], Just e <- [Map.lookup k txns]]
+    , -- The one payment Mercury may stop for this case, by the same rule the cancel action enforces.
+      "cancellationTargetId" .= case (Map.lookup (duplicateCaseTxnAId c) txns, Map.lookup (duplicateCaseTxnBId c) txns) of
+        (Just (Entity (TxnKey ia) ta), Just (Entity (TxnKey ib) tb))
+          | duplicateCaseStatus c == "confirmed" ->
+              R.tvId <$> R.cancellationTarget (duplicateCaseConditional c) (txnView ia ta) (txnView ib tb)
+        _ -> Nothing
     ]
 
 customerDuplicates :: Actor -> DB Value

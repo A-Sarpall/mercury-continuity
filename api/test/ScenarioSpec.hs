@@ -73,6 +73,17 @@ spec = around withDb $ do
       pure (x, y)
     a `shouldBe` b
 
+  it "credits the operator who stopped the queued wire on the checklist" $ \pool -> do
+    (st, by) <- runDb pool $ do
+      runThrough "duplicate_request"
+      priya <- user "halcyon-priya"
+      cs <- selectList [DuplicateCaseOrgId ==. OrganizationKey "halcyon", DuplicateCaseConditional ==. False] []
+      forM_ cs $ \(Entity (DuplicateCaseKey cid) _) -> A.decideDuplicate priya cid "confirmed" Nothing
+      sam <- user "ops-sam"
+      A.opsCancelTransaction sam kestrelWire "Customer-confirmed duplicate"
+      Just (Entity _ tk) <- selectFirst [RecoveryTaskOrgId ==. OrganizationKey "halcyon", RecoveryTaskKind ==. "cancel_duplicate"] []
+      pure (recoveryTaskStatus tk, recoveryTaskCompletedBy tk)
+    (st, by) `shouldBe` ("done", Just "ops-sam")
   it "prevents a double payment when the customer confirms and Mercury cancels the queued wire" $ \pool -> do
     (caseStatus, wireStatus, refunds) <- runDb pool $ do
       runThrough "duplicate_request"
@@ -134,6 +145,14 @@ spec = around withDb $ do
       case replacement of
         [rid] -> runDb pool (user "ops-sam" >>= \sam -> A.opsCancelTransaction sam rid "attempt") `shouldThrow` status 409
         other -> expectationFailure ("expected exactly one pending replacement, got " <> show other)
+    it "does not add a third Kestrel payment when the visitor already re-sent it" $ \pool -> do
+      n <- runDb pool $ do
+        runThrough "manual_replacement"
+        priya <- user "halcyon-priya"
+        _ <- A.sendPayment priya (A.PaymentDraft (uid ["halcyon", "account", "operating"]) (uid ["halcyon", "cp", "kestrel"]) 48_250_00 "ach" "INV-2231") True
+        runThrough "duplicate_request"
+        count [TxnOrgId ==. OrganizationKey "halcyon", TxnCounterpartyId ==. Just (CounterpartyKey (uid ["halcyon", "cp", "kestrel"])), TxnRail ==. "ach", TxnCreatedAt >=. read "2026-12-08 00:00:00 UTC"]
+      n `shouldBe` 1
     it "requires acknowledgement to send a possible duplicate" $ \pool ->
       runDb pool
         ( do

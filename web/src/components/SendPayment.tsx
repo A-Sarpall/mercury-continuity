@@ -1,3 +1,4 @@
+import clsx from 'clsx'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { usePayeesQuery, usePrecheckMutation, useSendPaymentMutation, type PaymentBody } from '../app/api'
@@ -8,14 +9,17 @@ import { IconAlert, IconX } from './icons'
 import { Button, Chip, ErrorNote, Field } from './ui'
 import { inputClass } from '../lib/styles'
 
-export default function SendPayment({ onClose }: { onClose: () => void }) {
+type Draft = { counterpartyName?: string; amount?: string; rail?: string; memo?: string }
+
+export default function SendPayment({ onClose, initial }: { onClose: () => void; initial?: Draft }) {
   const persona = usePersona()
   const payees = usePayeesQuery(persona)
   const [precheck, pre] = usePrecheckMutation()
   const [send, sent] = useSendPaymentMutation()
   const navigate = useNavigate()
-  const [form, setForm] = useState({ accountId: '', counterpartyId: '', amount: '', rail: 'ach', memo: '' })
+  const [form, setForm] = useState({ accountId: '', counterpartyId: '', amount: initial?.amount ?? '', rail: initial?.rail ?? 'ach', memo: initial?.memo ?? '' })
   const [warnings, setWarnings] = useState<DuplicateWarning[] | null>(null)
+  const onlyConditional = !!warnings?.length && warnings.every((w) => w.conditional)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -25,7 +29,11 @@ export default function SendPayment({ onClose }: { onClose: () => void }) {
 
   // Default to the first account and payee once they load (derived, not copied into state).
   const accountId = form.accountId || payees.data?.accounts[0]?.id || ''
-  const counterpartyId = form.counterpartyId || payees.data?.counterparties[0]?.id || ''
+  const counterpartyId =
+    form.counterpartyId ||
+    payees.data?.counterparties.find((c) => c.name === initial?.counterpartyName)?.id ||
+    payees.data?.counterparties[0]?.id ||
+    ''
   const cents = parseCents(form.amount)
   const body: PaymentBody | null = cents && accountId && counterpartyId ? { accountId, counterpartyId, amountCents: cents, rail: form.rail, memo: form.memo } : null
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -92,8 +100,10 @@ export default function SendPayment({ onClose }: { onClose: () => void }) {
           </Field>
 
           {warnings && warnings.length > 0 && (
-            <div className="rounded-lg border border-bad/25 bg-bad-soft/60 p-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-bad"><IconAlert size={16} /> This may pay the same obligation twice</div>
+            <div className={clsx('rounded-lg border p-3', onlyConditional ? 'border-warn/25 bg-warn-soft/60' : 'border-bad/25 bg-bad-soft/60')}>
+              <div className={clsx('flex items-center gap-2 text-sm font-semibold', onlyConditional ? 'text-warn' : 'text-bad')}>
+                <IconAlert size={16} /> {onlyConditional ? 'This replaces a cancelled payment' : 'This may pay the same obligation twice'}
+              </div>
               {warnings.slice(0, 2).map((w) => (
                 <div key={w.transactionId} className="mt-2 rounded-md bg-surface p-2.5 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
@@ -106,18 +116,32 @@ export default function SendPayment({ onClose }: { onClose: () => void }) {
                   </ul>
                 </div>
               ))}
-              <p className="mt-2 text-xs text-ink-3">If the original payment is delayed by an incident, it may still be processed. Consider waiting, or contact Support to stop the original first.</p>
+              <p className="mt-2 text-xs leading-relaxed text-ink-2">
+                {onlyConditional
+                  ? 'The original was cancelled, so sending a replacement is reasonable if the payment is due. Ask the originator (for payroll, your provider) not to re-attempt the cancelled one. Continuity keeps the pair open for review so that follow-up isn’t forgotten.'
+                  : 'The original is still queued and may go through once the bank recovers. Sending now could pay this recipient twice. Wait for the original, or ask Mercury to stop it first.'}
+              </p>
             </div>
           )}
 
           {(pre.error || sent.error) && <ErrorNote error={pre.error ?? sent.error} />}
 
           <div className="flex justify-end gap-2 pt-1">
-            <Button type="button" onClick={onClose}>Cancel</Button>
-            {warnings && warnings.length > 0 ? (
-              <Button type="button" variant="danger" disabled={sent.isLoading} onClick={() => submit(true)}>Send anyway</Button>
+            {warnings && warnings.length > 0 && !onlyConditional ? (
+              <>
+                <Button type="button" variant="danger" disabled={sent.isLoading} onClick={() => submit(true)}>Send anyway</Button>
+                <Button type="button" variant="primary" onClick={onClose}>Don’t send</Button>
+              </>
+            ) : warnings && warnings.length > 0 ? (
+              <>
+                <Button type="button" onClick={onClose}>Cancel</Button>
+                <Button type="button" variant="primary" disabled={sent.isLoading} onClick={() => submit(true)}>Send replacement</Button>
+              </>
             ) : (
-              <Button type="submit" variant="primary" disabled={!body || pre.isLoading || sent.isLoading}>{pre.isLoading ? 'Checking…' : body ? `Review and send ${money(body.amountCents)}` : 'Review and send'}</Button>
+              <>
+                <Button type="button" onClick={onClose}>Cancel</Button>
+                <Button type="submit" variant="primary" disabled={!body || pre.isLoading || sent.isLoading}>{pre.isLoading ? 'Checking…' : body ? `Review and send ${money(body.amountCents)}` : 'Review and send'}</Button>
+              </>
             )}
           </div>
         </form>

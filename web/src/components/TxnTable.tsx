@@ -15,7 +15,7 @@ export default function TxnTable({ rows, linkBase = '/transactions', compact, sh
           <tr className="border-b border-line">
             <th className={th}>Date</th>
             <th className={th}>To / From</th>
-            <th className={th}>Method</th>
+            {!compact && <th className={th}>Method</th>}
             {showBank && !compact && <th className={th}>Account</th>}
             <th className={th}>Status</th>
             <th className={th}>Incident</th>
@@ -42,11 +42,11 @@ export default function TxnTable({ rows, linkBase = '/transactions', compact, sh
                       <span className="truncate font-medium text-ink">{t.counterpartyName}</span>
                       {!compact && t.source === 'mercury_sandbox' && <Chip tone="info" title="Imported read-only from the Mercury sandbox API">Sandbox import</Chip>}
                     </div>
-                    {!compact && t.externalMemo && <div className="truncate text-xs text-ink-4">{t.externalMemo}</div>}
+                    {compact ? <div className="truncate text-xs text-ink-4">{t.railLabel}</div> : t.externalMemo && <div className="truncate text-xs text-ink-4">{t.externalMemo}</div>}
                   </div>
                 </div>
               </td>
-              <td className={clsx(td, 'whitespace-nowrap text-ink-3')}>{t.railLabel}</td>
+              {!compact && <td className={clsx(td, 'whitespace-nowrap text-ink-3')}>{t.railLabel}</td>}
               {showBank && !compact && (
                 <td className={clsx(td, 'whitespace-nowrap text-ink-3')}>
                   {t.accountName} ••{t.accountLast4}
@@ -61,7 +61,7 @@ export default function TxnTable({ rows, linkBase = '/transactions', compact, sh
                   {!t.impact && t.duplicateCaseIds.length === 0 && <span className="text-ink-5">—</span>}
                 </div>
               </td>
-              <td className={clsx(td, 'pr-4 text-right font-medium text-ink')}><Money cents={t.amountCents} signed /></td>
+              <td className={clsx(td, 'whitespace-nowrap pr-4 text-right font-medium text-ink')}><Money cents={t.amountCents} signed /></td>
             </tr>
           ))}
         </tbody>

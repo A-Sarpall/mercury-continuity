@@ -8,7 +8,7 @@ import SendPayment from '../../components/SendPayment'
 import TxnTable from '../../components/TxnTable'
 import { Button, Certainty, Chip, Empty, IncidentStatus, Money, PageHeader, Panel, Query, Stat } from '../../components/ui'
 import { td, th } from '../../lib/styles'
-import { date, dateTime, money } from '../../lib/format'
+import { date, dateTime, money, plural } from '../../lib/format'
 import type { Overview as OverviewT, Task } from '../../lib/types'
 
 export default function Overview() {
@@ -61,9 +61,9 @@ export default function Overview() {
           ))}
 
           <div className="mb-4 grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-line bg-surface p-4 md:grid-cols-3 lg:grid-cols-6">
-            <Stat label="Available balance" value={money(d.totals.availableCents)} hint={`${d.accounts.length} accounts`} />
-            <Stat label="Pending outgoing" value={money(d.pending.outgoingCents)} hint={`${d.pending.outgoingCount} payments`} />
-            <Stat label="Pending incoming" value={money(d.pending.incomingCents)} hint={`${d.pending.incomingCount} payments`} />
+            <Stat label="Available balance" value={money(d.totals.availableCents)} hint={plural(d.accounts.length, 'account')} />
+            <Stat label="Pending outgoing" value={money(d.pending.outgoingCents)} hint={plural(d.pending.outgoingCount, 'payment')} />
+            <Stat label="Pending incoming" value={money(d.pending.incomingCents)} hint={plural(d.pending.incomingCount, 'payment')} />
             <Stat label="Affected by incidents" value={money(d.impact.amountCents)} tone={d.impact.amountCents > 0 ? 'warn' : undefined} hint={d.impact.estimatedCents > 0 ? `${money(d.impact.estimatedCents)} estimated` : 'All confirmed'} />
             <Stat label="Your recovery steps" value={d.recovery.openCustomer} tone={d.recovery.openCustomer > 0 ? 'bad' : undefined} hint={d.recovery.nextDueAt ? `Next due ${date(d.recovery.nextDueAt)}` : 'Nothing due'} />
             <Stat label="Possible duplicates" value={d.duplicates.open} tone={d.duplicates.open > 0 ? 'bad' : undefined} hint={d.duplicates.open ? `${money(d.duplicates.openExposureCents)} at risk` : 'None open'} />

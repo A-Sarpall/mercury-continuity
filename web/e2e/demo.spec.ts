@@ -96,3 +96,40 @@ test('warns before sending a payment that duplicates a queued wire', async ({ pa
   await expect(page.getByText('This may pay the same obligation twice')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Send anyway' })).toBeVisible()
 })
+
+test('the guided demo leads a first-time visitor from the outage to a prevented double payment', async ({ page, request }) => {
+  const guide = page.getByRole('region', { name: 'Guided demo' })
+  const next = async () => {
+    const before = await guide.textContent()
+    await guide.getByRole('button', { name: /Next:|Start the outage/ }).click()
+    await expect(guide).not.toHaveText(before ?? '')
+  }
+  await expect(guide.getByText(/without paying anyone twice/)).toBeVisible()
+  for (let i = 0; i < 4; i++) await next()
+
+  // The centerpiece: the visitor tries to re-send the stuck invoice and is warned before money moves.
+  await guide.getByRole('button', { name: 'Try re-sending the Kestrel invoice' }).click()
+  await page.getByRole('button', { name: /Review and send \$48,250\.00/ }).click()
+  await expect(page.getByText('This may pay the same obligation twice')).toBeVisible()
+  await page.getByRole('button', { name: 'Don’t send' }).click()
+
+  await next()
+  await guide.getByRole('button', { name: 'Review the flagged duplicates' }).click()
+  await expect(page).toHaveURL(/\/duplicates$/)
+  await page.getByRole('button', { name: 'Yes, this is a duplicate' }).first().click()
+
+  await next()
+  await guide.getByRole('button', { name: 'Act as Mercury operations' }).click()
+  await expect(page).toHaveURL(/\/ops\/customers\/halcyon$/)
+  await page.getByRole('button', { name: 'Cancel queued payment' }).click()
+  await page.getByRole('button', { name: 'Confirm: cancel queued payment' }).click()
+
+  await next()
+  await next()
+  await guide.getByRole('button', { name: 'See the finished checklist' }).click()
+  await expect(page).toHaveURL(/\/recovery$/)
+  await expect(page.getByText('You are fully recovered')).toBeVisible()
+
+  const dash = await (await request.get('http://localhost:8000/api/ops/dashboard', { headers: { 'X-Demo-User': 'ops-jordan' } })).json()
+  expect(dash.duplicates.prevented).toBe(1)
+})

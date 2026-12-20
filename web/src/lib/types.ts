@@ -157,6 +157,8 @@ export interface DuplicateCase {
   detectedAt: string
   transactionIds: string[]
   transactions: Txn[]
+  /** the only payment Mercury may stop for this case (confirmed, non-conditional pairs); null otherwise */
+  cancellationTargetId: string | null
 }
 
 export interface Task {
@@ -214,6 +216,8 @@ export interface DuplicateWarning {
   summary: string
   reasons: Reason[]
   counterEvidence: Reason[]
+  /** the existing payment was cancelled; a risk only if its originator re-initiates it */
+  conditional: boolean
   existing: { status: TxnStatus; rail: string; amountCents: Cents; createdAt: string; memo: string | null }
 }
 

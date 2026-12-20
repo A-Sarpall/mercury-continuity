@@ -28,7 +28,7 @@ export default function CustomerDetail() {
           </div>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div className="space-y-4">
-              <Panel title="Affected payments" flush>{d.affectedTransactions.length ? <TxnTable rows={d.affectedTransactions} linkBase={null} /> : <Empty title="No affected payments" />}</Panel>
+              <Panel title="Affected payments" flush>{d.affectedTransactions.length ? <TxnTable rows={d.affectedTransactions} linkBase={null} showBank={false} /> : <Empty title="No affected payments" />}</Panel>
               {d.duplicates.map((c) => (
                 <div key={c.id} className="space-y-2">
                   <DuplicateCard c={c} readOnly />
@@ -69,8 +69,8 @@ function CancelAction({ c }: { c: DuplicateCase }) {
   const me = useMeQuery(persona)
   const [cancel, s] = useOpsCancelMutation()
   const [confirming, setConfirming] = useState(false)
-  const pending = c.transactions.find((t) => t.status === 'pending')
-  if (c.status !== 'confirmed' || !pending || me.data?.interface !== 'ops') return null
+  const pending = c.transactions.find((t) => t.id === c.cancellationTargetId)
+  if (!pending || me.data?.interface !== 'ops') return null
   return (
     <div className="rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">

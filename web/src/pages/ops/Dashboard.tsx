@@ -4,7 +4,7 @@ import { useOpsCustomersQuery, useOpsDashboardQuery, useOpsIncidentsQuery } from
 import { usePersona } from '../../app/store'
 import { Chip, IncidentStatus, Money, PageHeader, Panel, Query, Stat } from '../../components/ui'
 import { td, th } from '../../lib/styles'
-import { dateTime, money } from '../../lib/format'
+import { dateTime, money, titleCase } from '../../lib/format'
 import { customerTone } from '../../lib/styles'
 
 const railName: Record<string, string> = { domestic_wire: 'Domestic wire', international_wire: 'International wire', wire_drawdown: 'Wire drawdown', check: 'Check', ach: 'ACH', internal: 'Internal transfer' }
@@ -43,7 +43,7 @@ export default function Dashboard() {
                             <td className={clsx(td, 'tabular')}>{c.impact.transactions} · <Money cents={c.impact.amountCents} /></td>
                             <td className={clsx(td, 'tabular', c.openDuplicates && 'font-medium text-bad')}>{c.openDuplicates}</td>
                             <td className={clsx(td, 'tabular')}>{c.openTasks}</td>
-                            <td className={td}><Chip tone={customerTone[c.status]}>{c.status}</Chip></td>
+                            <td className={td}><Chip tone={customerTone[c.status]}>{titleCase(c.status)}</Chip></td>
                           </tr>
                         ))}
                       </tbody>
@@ -87,7 +87,7 @@ export default function Dashboard() {
                   <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-y-1.5 text-sm">
                     <dt className="text-ink-3">Unique events</dt><dd className="tabular text-right">{d.events.received}</dd>
                     <dt className="text-ink-3">Deliveries (incl. retries)</dt><dd className="tabular text-right">{d.events.deliveries}</dd>
-                    {Object.entries(d.events.byOutcome).map(([k, v]) => (<div key={k} className="contents"><dt className="text-ink-3">{k.replace('_', ' ')}</dt><dd className="tabular text-right">{v}</dd></div>))}
+                    {Object.entries(d.events.byOutcome).map(([k, v]) => (<div key={k} className="contents"><dt className="text-ink-3">{titleCase(k)}</dt><dd className="tabular text-right">{v}</dd></div>))}
                   </dl>
                 </Panel>
               </div>

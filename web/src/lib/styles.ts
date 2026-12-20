@@ -6,4 +6,4 @@ export const inputClass = 'h-8 w-full rounded-lg border border-line-strong bg-su
 
 export const impactLabel: Record<ImpactKind, string> = { cancelled: 'Canceled by incident', delayed: 'Delayed', at_risk: 'At risk', completed_late: 'Completed late' }
 
-export const customerTone = { recovering: 'bad', monitoring: 'warn', recovered: 'ok', unaffected: 'muted' } as const
+export const customerTone = { recovering: 'warn', monitoring: 'info', recovered: 'ok', unaffected: 'muted' } as const

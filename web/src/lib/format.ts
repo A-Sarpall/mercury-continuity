@@ -38,6 +38,8 @@ export function relativeTo(iso: string | null | undefined, now: string): string 
 
 export const shortId = (id: string) => id.slice(0, 8)
 
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
 export const titleCase = (s: string) => s.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
 
 /** Parse a user-typed dollar amount into integer cents without floating point. */

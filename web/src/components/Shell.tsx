@@ -2,12 +2,13 @@ import clsx from 'clsx'
 import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useMeQuery, usePersonasQuery, useSimulationQuery } from '../app/api'
-import { setPersona, toggleSim } from '../app/session'
+import { landed, setGuideHidden, setPersona, toggleSim } from '../app/session'
 import { useAppDispatch, useAppSelector, usePersona } from '../app/store'
 import { fullDateTime } from '../lib/format'
 import {
   IconAlert, IconBuilding, IconCheckList, IconCopy, IconFlask, IconGauge, IconHistory, IconHome, IconInbox, IconList, IconWebhook,
 } from './icons'
+import Guide from './Guide'
 import SimulationPanel from './SimulationPanel'
 
 const customerNav = [
@@ -30,20 +31,34 @@ export default function Shell() {
   const persona = usePersona()
   const dispatch = useAppDispatch()
   const simOpen = useAppSelector((s) => s.session.simOpen)
+  const guideHidden = useAppSelector((s) => s.session.guideHidden)
+  const landing = useAppSelector((s) => s.session.landing)
   const me = useMeQuery(persona)
   const personas = usePersonasQuery()
   const sim = useSimulationQuery()
   const navigate = useNavigate()
   const location = useLocation()
-  const isOps = me.data?.interface === 'ops'
+  // currentData, not data: during a persona switch, data still holds the previous persona.
+  const current = me.currentData
+  const isOps = current?.interface === 'ops'
+  const onOps = location.pathname.startsWith('/ops')
+  // Render pages only once the URL is in the selected persona's interface, so a switch never
+  // fires requests the new persona isn't allowed to make.
+  const ready = !!current && isOps === onOps
 
   // Keep the URL inside the interface that matches the selected persona.
   useEffect(() => {
-    if (!me.data) return
-    const onOps = location.pathname.startsWith('/ops')
+    if (!current) return
+    if (landing) {
+      // Router navigation commits in a transition, so keep `landing` until the URL has arrived.
+      if (location.pathname === landing) dispatch(landed())
+      else if (landing.startsWith('/ops') === isOps) navigate(landing)
+      else dispatch(landed())
+      return
+    }
     if (isOps && !onOps) navigate('/ops', { replace: true })
     if (!isOps && onOps) navigate('/overview', { replace: true })
-  }, [me.data, isOps, location.pathname, navigate])
+  }, [current, isOps, onOps, landing, location.pathname, navigate, dispatch])
 
   const nav = isOps ? opsNav : customerNav
 
@@ -108,7 +123,7 @@ export default function Shell() {
               id="persona"
               value={persona}
               onChange={(e) => dispatch(setPersona(e.target.value))}
-              className="h-8 max-w-[18rem] rounded-full border border-line-strong bg-surface px-3 text-sm text-ink-2"
+              className="h-8 max-w-[22rem] rounded-full border border-line-strong bg-surface px-3 text-sm text-ink-2"
             >
               {personas.data && (
                 <>
@@ -132,6 +147,11 @@ export default function Shell() {
                 </>
               )}
             </select>
+            {guideHidden && (
+              <button onClick={() => dispatch(setGuideHidden(false))} className="hidden h-8 rounded-full px-3 text-sm text-ink-3 hover:bg-muted-soft hover:text-ink sm:inline-flex sm:items-center">
+                Guide
+              </button>
+            )}
             <button
               onClick={() => dispatch(toggleSim())}
               aria-expanded={simOpen}
@@ -154,7 +174,8 @@ export default function Shell() {
           </nav>
 
           <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-6 md:px-6">
-            <Outlet />
+            {!guideHidden && ready && current.orgId !== 'mercury-sandbox' && <Guide />}
+            {ready && <Outlet />}
           </main>
         </div>
 

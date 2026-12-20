@@ -7,6 +7,7 @@ import { IconSearch } from '../../components/icons'
 import { Chip, Money, PageHeader, Panel, Query } from '../../components/ui'
 import { inputClass, td, th } from '../../lib/styles'
 import { customerTone } from '../../lib/styles'
+import { titleCase } from '../../lib/format'
 
 export default function Customers() {
   const persona = usePersona()
@@ -40,7 +41,7 @@ export default function Customers() {
                       <td className={clsx(td, 'text-right')}><Money cents={c.impact.amountCents} muted={!c.impact.amountCents} /></td>
                       <td className={clsx(td, 'tabular', c.openDuplicates > 0 && 'font-medium text-bad')}>{c.openDuplicates}</td>
                       <td className={clsx(td, 'tabular text-ink-3')}>{c.doneTasks}/{c.openTasks + c.doneTasks}</td>
-                      <td className={td}><Chip tone={customerTone[c.status]}>{c.status}</Chip></td>
+                      <td className={td}><Chip tone={customerTone[c.status]}>{titleCase(c.status)}</Chip></td>
                     </tr>
                   ))}
                 </tbody>

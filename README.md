@@ -41,8 +41,8 @@ scripts/db.sh start                         # project-local Postgres cluster in 
 (cd web && npm install && npm run dev)      # UI on http://localhost:5173
 ```
 
-No credentials are needed. Open the app and click **Simulation** to step through the eight scenario
-steps. Use the persona menu to switch between customers (Priya, an admin at Halcyon Robotics, is the
+No credentials are needed. Open the app and follow the **Guided demo** bar (about 90 seconds), or
+open **Simulation** to step through the eight scenario steps yourself. Use the persona menu to switch between customers (Priya, an admin at Halcyon Robotics, is the
 main one) and operations staff. **Reset** restores the starting state. A walkthrough is in
 [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
@@ -77,7 +77,8 @@ job posting. Design notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Hosting plan (Vercel + Render + Neon, $0), per-visitor isolation and abuse limits. Prepared, not deployed |
 | [SANDBOX.md](docs/SANDBOX.md) | The optional read-only Mercury sandbox import: safety, token setup, limitations |
 | [ROADMAP.md](docs/ROADMAP.md) | What is not built, and what would come next |
-| [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | A 7-minute walkthrough |
+| [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | A 90-second demo and a 5–7 minute technical demo |
+| [INTERVIEW_PREP.md](docs/INTERVIEW_PREP.md) | How every part works and why, with likely questions |
 
 ## What this is not
 

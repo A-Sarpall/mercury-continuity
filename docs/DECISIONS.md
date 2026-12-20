@@ -42,6 +42,7 @@ hundreds of transactions, and [DATABASE.md](DATABASE.md) notes what would change
 Every write takes `pg_advisory_xact_lock(7417)`, so concurrent recomputes cannot race. It is simple
 and obviously correct for a demo. *Next step:* a lock per organization (`pg_advisory_xact_lock(hash(org))`)
 plus `SERIALIZABLE` for cross-org ops actions.
+In the public demo the lock is already per world (`hashtext(world_id)`), since worlds share nothing.
 
 ### D8. Duplicate detection is explainable additive scoring, not ML
 There are no labels to train on, and both customers and ops need to see *why*. Every point carries a

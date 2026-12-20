@@ -91,3 +91,26 @@ and the status filter does the narrowing.
 When a step stops applying, it is marked `not_applicable`, not done. Otherwise a missed cancellation
 (the queued payment went out first) would show as completed by the system. A step whose goal was
 actually met (the customer paid another way) is marked done.
+
+### D17. A guided path instead of a blank pre-incident screen
+The demo opens on Tue Dec 8, before the outage, when there is honestly nothing to show. A first-time
+visitor saw "None" in every answer and had to find the Simulation menu on their own. They would
+almost never find the pre-send warning, which needed them to re-send a specific invoice. A dismissible
+guide bar now follows the simulation. It shows one sentence of context per step and a single primary
+action, and it invites the visitor to make the risky payment themselves at the moment a real founder
+would. It reuses the same step mutations as the Simulation panel and holds no state beyond "hidden".
+If the visitor already sent the replacement, the scripted step doesn't send a second one.
+
+### D18. Warning advice depends on whether the original can still move money
+The pre-send warning used to say "the original may still be processed, consider waiting" for every
+match. That included payroll replacing a *cancelled* drawdown, where waiting means employees aren't
+paid. When every match is conditional, the warning now says that sending the replacement is reasonable,
+and that the follow-up is to stop the originator from re-attempting the original. The primary button is
+"Send replacement". When the original is still queued, the primary button is "Don't send".
+
+### D19. The cancel button targets what the server would accept
+The ops cancel control used to pick "the first pending payment" in a confirmed pair. When both were
+pending, that could be the customer's replacement, which the server refuses. The case view now carries
+`cancellationTargetId`, computed by the same `Recovery.cancellationTarget` rule the action enforces.
+A successful cancellation also completes the matching checklist step, credited to the operator.
+Previously recompute retired it as "no longer needed", which erased who prevented the double payment.

@@ -210,4 +210,4 @@ flagged draft requires explicit acknowledgement (otherwise the API returns 409).
 | `ScenarioSpec` (Postgres) | The eight steps end to end; idempotent recompute; prevention path; authorization (404/403/409) |
 | `MercurySpec` (mock HTTP + Postgres) | Sandbox adapter: schema validation, pagination, retries, GET-only, production URL refused, labelled import |
 | `web/src/lib/format.test.ts` | Dollar input → cents |
-| `web/e2e/demo.spec.ts` (Playwright) | Disclosure; full scenario; cross-interface consistency; reset; role limits; pre-send warning |
+| `web/e2e/demo.spec.ts` (Playwright) | Disclosure; full scenario; cross-interface consistency; reset; role limits; pre-send warning; the guided demo from outage to a prevented double payment |

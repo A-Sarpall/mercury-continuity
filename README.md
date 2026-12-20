@@ -52,9 +52,9 @@ directly, so export them, for example with `set -a; source .env; set +a`.
 ## Tests
 
 ```bash
-(cd api && cabal test)                 # 88 hspec examples: domain rules, events, scenario, authorization, sandbox adapter
+(cd api && cabal test)                 # 91 hspec examples: domain rules, events, scenario, authorization, sandbox adapter
 (cd web && npm test)                   # unit tests (money parsing)
-(cd web && npx playwright test)        # 6 end-to-end tests through the UI (API must be running)
+(cd web && npx playwright test)        # 7 end-to-end tests through the UI (API must be running)
 ```
 
 ## Stack
@@ -73,6 +73,7 @@ job posting. Design notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | [DATABASE.md](docs/DATABASE.md) | Schema and invariants |
 | [DECISIONS.md](docs/DECISIONS.md) | Decision log with alternatives considered |
 | [METRICS.md](docs/METRICS.md) | What success would mean and how it would be measured. No results are claimed. |
+| [PRODUCT_REVIEW.md](docs/PRODUCT_REVIEW.md) | A critical review from five viewpoints; the five biggest weaknesses and what changed |
 | [SANDBOX.md](docs/SANDBOX.md) | The optional read-only Mercury sandbox import: safety, token setup, limitations |
 | [ROADMAP.md](docs/ROADMAP.md) | What is not built, and what would come next |
 | [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | A 7-minute walkthrough |

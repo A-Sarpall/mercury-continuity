@@ -12,7 +12,7 @@ order the evidence suggests.
 - Ops: declare / preview / update / resolve incidents; dashboard; per-customer investigation;
   Mercury-owned queue; audited cancellation of confirmed duplicates; event inbox; audit log
 - Mercury-format event ingestion: signatures, redelivery, out-of-order, deferral, quarantine
-- Eight-step simulation with reset; 88 backend tests, 6 end-to-end tests
+- Eight-step simulation with reset; 91 backend tests, 7 end-to-end tests
 
 ## Not built, and why
 

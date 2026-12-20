@@ -2,6 +2,7 @@ import { Provider } from 'react-redux'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { store } from './app/store'
 import Shell from './components/Shell'
+import WorldGate from './components/WorldGate'
 import { Empty } from './components/ui'
 import Duplicates from './pages/customer/Duplicates'
 import Incidents from './pages/customer/Incidents'
@@ -44,7 +45,9 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <Provider store={store}>
-      <RouterProvider router={router} />
+      <WorldGate>
+        <RouterProvider router={router} />
+      </WorldGate>
     </Provider>
   )
 }

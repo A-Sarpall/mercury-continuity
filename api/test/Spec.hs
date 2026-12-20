@@ -4,6 +4,7 @@ import DuplicatesSpec qualified
 import EventsSpec qualified
 import ImpactSpec qualified
 import MercurySpec qualified
+import WorldSpec qualified
 import MoneySpec qualified
 import RecoverySpec qualified
 import ScenarioSpec qualified
@@ -20,3 +21,4 @@ main = hspec $ do
   describe "Events (PostgreSQL)" EventsSpec.spec
   describe "Scenario (PostgreSQL)" ScenarioSpec.spec
   describe "Mercury sandbox adapter" MercurySpec.spec
+  describe "Public-demo worlds (PostgreSQL + HTTP)" WorldSpec.spec

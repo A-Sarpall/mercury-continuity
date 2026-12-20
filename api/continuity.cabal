@@ -38,6 +38,8 @@ library
     Continuity.Simulation.Seed
     Continuity.Simulation.Scenario
     Continuity.Views
+    Continuity.World
+    Continuity.RateLimit
     Continuity.Api
     Continuity.Mercury.Types
     Continuity.Mercury.Client
@@ -102,6 +104,7 @@ test-suite spec
     EventsSpec
     ScenarioSpec
     MercurySpec
+    WorldSpec
     TestDb
   build-depends:
       base

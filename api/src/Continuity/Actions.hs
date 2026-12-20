@@ -281,6 +281,7 @@ precheckPayment a d = do
 sendPayment :: Actor -> PaymentDraft -> Bool -> DB Text
 sendPayment a d acknowledged = do
   (Entity (AccountKey acctId) acct, Entity (CounterpartyKey cpId) cp) <- validateDraft a d
+  sizeLimit "payments" 2000 =<< count ([] :: [Filter Txn])
   warnings <- precheckPayment a d
   when (not (null warnings) && not acknowledged) $
     conflict "Possible duplicate payment. Review the warning and confirm to proceed."
@@ -334,6 +335,13 @@ decideDuplicate a caseId decision note = do
       , Audit.eAfter = Just (object ["status" .= decision])
       }
   recomputeOrg (duplicateCaseOrgId c)
+
+-- | Bound how much one demo world can grow. Generous for real use of the demo;
+-- a reset restores the starting state.
+sizeLimit :: Text -> Int -> Int -> DB ()
+sizeLimit what limit n =
+  when (n >= limit) $
+    throwApp 429 ("This demo has reached its limit of " <> T.pack (show limit) <> " " <> what <> ". Reset the simulation to start over.")
 
 -- | Tasks backed by a recorded decision complete through that decision instead.
 decisionBacked :: Text -> Maybe Text
@@ -440,6 +448,7 @@ createIncident :: Actor -> IncidentDraft -> Text -> Maybe Text -> DB Text
 createIncident a d firstUpdate fixedId = do
   requireOps True a
   validateIncident d
+  sizeLimit "incidents" 25 =<< count ([] :: [Filter Incident])
   when (T.null (T.strip firstUpdate)) (badRequest "The first customer-facing update is required.")
   now <- getNow
   let iid = fromMaybe (uuid5 ("incident:" <> idTitle d <> T.pack (show now))) fixedId
@@ -473,6 +482,7 @@ publishUpdate a iid status body action restored = do
   requireOps True a
   inc <- maybe (notFound "Not found.") pure =<< get (IncidentKey iid)
   when (incidentStatus inc == "resolved") (conflict "Incident is resolved.")
+  sizeLimit "incident updates" 300 =<< count ([] :: [Filter IncidentUpdate])
   unless (status `elem` ["investigating", "identified", "monitoring"]) (badRequest "Use resolve to close an incident.")
   when (T.null (T.strip body)) (badRequest "Update text is required.")
   forM_ restored $ \rs -> when (any (`notElem` unJSONB (incidentRails inc)) rs) (badRequest "Restored payment methods must be within the incident's scope.")

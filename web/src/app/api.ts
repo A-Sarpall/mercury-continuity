@@ -1,10 +1,11 @@
-import { createApi, fetchBaseQuery, type FetchBaseQueryError } from '@reduxjs/toolkit/query/react'
+import { createApi, fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from '@reduxjs/toolkit/query/react'
 import type {
   AuditEntry, CustomerIncident, DuplicateCase, DuplicateWarning, IncidentPreview, OpsCustomerDetail,
   OpsCustomerRow, OpsDashboard, OpsIncident, Overview, Payees, Recovery, SimulationState, StepLogEntry,
   Task, Txn, TxnDetail, User, WebhookEvent,
 } from '../lib/types'
 import type { RootState } from './store'
+import { API_BASE, createWorld, PUBLIC_DEMO, worldId } from './world'
 
 /*
   One cache, one invalidation rule. Every mutation in either interface (or the
@@ -14,15 +15,34 @@ import type { RootState } from './store'
 */
 const TAGS = ['World', 'Session'] as const
 
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: API_BASE,
+  prepareHeaders: (headers, { getState }) => {
+    headers.set('X-Demo-User', (getState() as RootState).session.persona)
+    const world = worldId()
+    if (world) headers.set('X-Demo-World', world)
+    return headers
+  },
+})
+
+/** In the hosted demo, an expired world (evicted after idling) is replaced with a fresh one, once. */
+let recovering: Promise<void> | null = null
+const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, api, extra) => {
+  const result = await rawBaseQuery(args, api, extra)
+  if (PUBLIC_DEMO && result.error?.status === 410) {
+    recovering ??= (async () => {
+      localStorage.removeItem('continuity.world')
+      await createWorld()
+      window.location.reload()
+    })()
+    await recovering
+  }
+  return result
+}
+
 export const api = createApi({
   reducerPath: 'api',
-  baseQuery: fetchBaseQuery({
-    baseUrl: '/api',
-    prepareHeaders: (headers, { getState }) => {
-      headers.set('X-Demo-User', (getState() as RootState).session.persona)
-      return headers
-    },
-  }),
+  baseQuery,
   tagTypes: TAGS,
   endpoints: (b) => ({
     personas: b.query<User[], void>({ query: () => 'session/personas', providesTags: ['Session'] }),

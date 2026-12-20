@@ -10,7 +10,9 @@
 --   races with itself, even across several API instances.
 -- * Authentication is a demo persona header (@X-Demo-User@). Authorization
 --   (role checks, tenant scoping) is enforced in Actions/Views, never here.
-module Continuity.Api (app, Env (..)) where
+-- * In public-demo mode every visitor has a private world (@X-Demo-World@,
+--   issued by @POST /api/worlds@); see "Continuity.World".
+module Continuity.Api (app, Env (..), PublicDemo (..)) where
 
 import Continuity.Actions qualified as A
 import Continuity.App
@@ -20,7 +22,10 @@ import Continuity.Money
 import Continuity.Services (recomputeOrg)
 import Continuity.Simulation.Scenario qualified as S
 import Continuity.Simulation.Seed qualified as Seed
+import Continuity.RateLimit (Limiter, rateLimit)
 import Continuity.Views qualified as V
+import Continuity.World qualified as W
+import Control.Monad (unless)
 import Control.Exception (try)
 import Control.Monad.IO.Class (liftIO)
 import Data.Aeson (FromJSON, Value, encode, object, (.=))
@@ -29,7 +34,8 @@ import Data.ByteString.Lazy qualified as BL
 import Data.Pool (Pool)
 import Data.Text (Text)
 import Data.Time (UTCTime)
-import Database.Persist (getEntity)
+import Data.Maybe (isJust)
+import Database.Persist (getEntity, toPersistValue)
 import Database.Persist.Sql (Single, SqlBackend, rawSql, runSqlPool)
 import GHC.Generics (Generic)
 import Network.HTTP.Media ((//))
@@ -37,7 +43,17 @@ import Network.Wai qualified
 import Network.Wai.Middleware.Cors
 import Servant
 
-data Env = Env {envPool :: Pool SqlBackend}
+data Env = Env
+  { envPool :: Pool SqlBackend
+  , envPublic :: Maybe PublicDemo
+  -- ^ Nothing: local mode, one shared world in @public@
+  }
+
+data PublicDemo = PublicDemo
+  { pdWorlds :: W.WorldConfig
+  , pdLimiter :: Limiter
+  , pdAllowedOrigins :: [BS.ByteString]
+  }
 
 -- Raw request bodies (webhook signatures must be checked on the exact bytes) ----
 
@@ -105,13 +121,18 @@ type Auth = Header "X-Demo-User" Text
 type API =
   "api"
     :> ( "health" :> Get '[JSON] Value
-           :<|> "session" :> "personas" :> Get '[JSON] Value
-           :<|> "session" :> "me" :> Auth :> Get '[JSON] Value
-           :<|> "customer" :> Auth :> CustomerAPI
-           :<|> "ops" :> Auth :> OpsAPI
-           :<|> "simulation" :> SimulationAPI
-           :<|> "webhooks" :> "mercury" :> Header "Mercury-Signature" Text :> ReqBody '[RawJSON] BS.ByteString :> Post '[JSON] Value
+           :<|> "worlds" :> Post '[JSON] Value
+           :<|> Header "X-Demo-World" Text :> WorldAPI
        )
+
+-- | Everything that reads or changes a world.
+type WorldAPI =
+  "session" :> "personas" :> Get '[JSON] Value
+    :<|> "session" :> "me" :> Auth :> Get '[JSON] Value
+    :<|> "customer" :> Auth :> CustomerAPI
+    :<|> "ops" :> Auth :> OpsAPI
+    :<|> "simulation" :> SimulationAPI
+    :<|> "webhooks" :> "mercury" :> Header "Mercury-Signature" Text :> ReqBody '[RawJSON] BS.ByteString :> Post '[JSON] Value
 
 type CustomerAPI =
   "overview" :> Get '[JSON] Value
@@ -149,8 +170,20 @@ type SimulationAPI =
 
 -- Plumbing -----------------------------------------------------------------------
 
-runDb :: Env -> DB a -> Handler a
-runDb env act = do
+type World = Maybe Text
+
+-- | One transaction, inside the request's world in public mode.
+runDb :: Env -> World -> DB a -> Handler a
+runDb env world act = runTx env $ case envPublic env of
+  Nothing -> act
+  Just _ -> do
+    w <- maybe (throwApp 400 "Missing or invalid X-Demo-World header. Create a world with POST /api/worlds.") pure (world >>= W.parseWorldId)
+    entered <- W.enterWorld w
+    unless entered (throwApp 410 "This demo session has expired. A fresh one will be created.")
+    act
+
+runTx :: Env -> DB a -> Handler a
+runTx env act = do
   r <- liftIO (try (runSqlPool act (envPool env)))
   case r of
     Left (AppError s m) ->
@@ -163,10 +196,13 @@ runDb env act = do
           }
     Right x -> pure x
 
--- | Serialize all writes with a transaction-scoped advisory lock.
-writeDb :: Env -> DB a -> Handler a
-writeDb env act = runDb env $ do
-  _ <- rawSql "SELECT pg_advisory_xact_lock(7417)::text" [] :: DB [Single Text]
+-- | Serialize writes to a world with a transaction-scoped advisory lock
+-- (one lock per world in public mode, so visitors never wait on each other).
+writeDb :: Env -> World -> DB a -> Handler a
+writeDb env world act = runDb env world $ do
+  _ <- case (envPublic env, world) of
+    (Just _, Just w) -> rawSql "SELECT pg_advisory_xact_lock(hashtext(?))::text" [toPersistValue w] :: DB [Single Text]
+    _ -> rawSql "SELECT pg_advisory_xact_lock(7417)::text" [] :: DB [Single Text]
   act
 
 withActor :: Maybe Text -> (A.Actor -> DB a) -> DB a
@@ -178,16 +214,26 @@ ok = object ["ok" .= True]
 
 server :: Env -> Server API
 server env =
-  pure (object ["status" .= ("ok" :: Text), "simulation" .= True])
-    :<|> runDb env V.personas
-    :<|> (\u -> runDb env (withActor u V.me))
+  -- No database access: health checks must not keep a scale-to-zero database awake.
+  pure (object ["status" .= ("ok" :: Text), "simulation" .= True, "publicDemo" .= isJust (envPublic env)])
+    :<|> newWorld
+    :<|> worldServer env
+  where
+    newWorld = case envPublic env of
+      Nothing -> throwError err404 {errBody = encode (object ["error" .= ("Worlds exist only in public-demo mode." :: Text)])}
+      Just pd -> (\w -> object ["worldId" .= W.worldText w]) <$> runTx env (W.createWorld (pdWorlds pd))
+
+worldServer :: Env -> World -> Server WorldAPI
+worldServer env world =
+  runDb env world V.personas
+    :<|> (\u -> runDb env world (withActor u V.me))
     :<|> customer
     :<|> ops
     :<|> simulation
     :<|> webhook
   where
-    r u f = runDb env (withActor u f)
-    w u f = writeDb env (withActor u f)
+    r u f = runDb env world (withActor u f)
+    w u f = writeDb env world (withActor u f)
 
     customer u =
       r u V.customerOverview
@@ -223,22 +269,31 @@ server env =
         :<|> r u V.opsEvents
 
     simulation =
-      runDb env V.simulationView
-        :<|> (\k -> writeDb env ((\l -> object ["log" .= l]) <$> S.runStep k))
-        :<|> writeDb env (Seed.resetDatabase >> pure ok)
+      runDb env world V.simulationView
+        :<|> (\k -> writeDb env world ((\l -> object ["log" .= l]) <$> S.runStep k))
+        :<|> writeDb env world (Seed.resetDatabase >> pure ok)
 
+    -- The public demo never needs external deliveries (the simulator ingests in-process).
+    webhook _ _ | isJust (envPublic env) = throwError err404
     webhook sig raw =
-      writeDb env $ do
+      writeDb env world $ do
         res <- Ev.ingest A.webhookSecret True raw sig
         mapM_ (recomputeOrg . OrganizationKey) (Ev.irOrgId res)
         pure (object ["eventId" .= Ev.irEventId res, "outcome" .= Ev.irOutcome res, "detail" .= Ev.irDetail res])
 
 app :: Env -> Network.Wai.Application
-app env =
-  cors (const (Just policy)) (serve (Proxy :: Proxy API) (server env))
+app env = noStore $ case envPublic env of
+  Nothing -> cors (const (Just policy)) api
+  Just pd ->
+    -- Only the configured frontend origin(s); no cookies or credentials are ever used.
+    cors (const (Just policy {corsOrigins = Just (pdAllowedOrigins pd, False)})) (rateLimit (pdLimiter pd) api)
   where
+    -- Per-user financial state must never be served from a cache (a cached 410 for
+    -- an expired world would otherwise outlive the world that replaced it).
+    noStore inner req respond = inner req (respond . Network.Wai.mapResponseHeaders (("Cache-Control", "no-store") :))
+    api = serve (Proxy :: Proxy API) (server env)
     policy =
       simpleCorsResourcePolicy
-        { corsRequestHeaders = ["Content-Type", "X-Demo-User", "Mercury-Signature"]
+        { corsRequestHeaders = ["Content-Type", "X-Demo-User", "X-Demo-World", "Mercury-Signature"]
         , corsMethods = ["GET", "POST", "OPTIONS"]
         }

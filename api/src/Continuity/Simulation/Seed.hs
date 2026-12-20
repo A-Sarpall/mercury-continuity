@@ -10,6 +10,7 @@
 -- public status update about the December 2026 disruption.
 module Continuity.Simulation.Seed
   ( resetDatabase
+  , isWorldName
   , seedVersion
   , startTime
   , utc
@@ -36,7 +37,7 @@ import Data.UUID qualified as UUID
 import Data.UUID.V5 qualified as V5
 import Data.Word (Word64)
 import Database.Persist
-import Database.Persist.Sql (rawExecute, runMigrationQuiet)
+import Database.Persist.Sql (Single (..), rawExecute, rawSql, runMigrationQuiet)
 import Control.Monad.IO.Class (liftIO)
 
 seedVersion :: Text
@@ -63,14 +64,26 @@ ns = fromMaybe UUID.nil (UUID.fromText "6f1c7a52-2b5e-4c0e-9a51-3c8f0d2e9b11")
 uid :: [Text] -> Text
 uid parts = UUID.toText (V5.generateNamed ns (BS.unpack (encodeUtf8 (T.intercalate "/" parts))))
 
+-- | "w_" followed by 32 lowercase hex characters (see "Continuity.World").
+isWorldName :: Text -> Bool
+isWorldName s = case T.stripPrefix "w_" s of
+  Just rest -> T.length rest == 32 && T.all (`elem` ("0123456789abcdef" :: String)) rest
+  Nothing -> False
+
 fingerprint :: [Text] -> Text
 fingerprint parts = T.take 24 (T.pack (show (hash (encodeUtf8 (T.intercalate "|" parts)) :: Digest SHA256)))
 
--- | Drop everything and rebuild the schema and the synthetic world.
+-- | Drop everything and rebuild the synthetic world in the current schema:
+-- @public@ locally, or the visitor's own schema in the public demo
+-- ("Continuity.World").
 resetDatabase :: DB ()
 resetDatabase = do
-  rawExecute "DROP SCHEMA IF EXISTS public CASCADE" []
-  rawExecute "CREATE SCHEMA public" []
+  current <- rawSql "SELECT coalesce(current_schema(), 'public')::text" []
+  s <- case current of
+    [Single s] | s == "public" || isWorldName s -> pure s
+    _ -> throwApp 500 "Refusing to reset an unexpected schema."
+  rawExecute ("DROP SCHEMA IF EXISTS " <> s <> " CASCADE") []
+  rawExecute ("CREATE SCHEMA " <> s) []
   _ <- runMigrationQuiet migrateAll
   insertKey (PartnerBankKey choice) (PartnerBank "Choice Financial Group")
   insertKey (PartnerBankKey column) (PartnerBank "Column N.A.")

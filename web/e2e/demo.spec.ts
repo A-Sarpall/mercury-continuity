@@ -8,7 +8,9 @@ async function runNextStep(page: Page, title: string) {
   const run = page.getByRole('button', { name: `Run: ${title}` })
   await expect(run).toBeEnabled()
   await run.click()
-  await expect(page.getByRole('button', { name: /^Run: |Scenario complete/ })).toBeEnabled()
+  // Done once this step's button is gone (the next step's, or 'Scenario complete', replaces it).
+  await expect(page.getByRole('button', { name: `Run: ${title}` })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Running…/ })).toHaveCount(0)
 }
 
 test.beforeEach(async ({ page, request }) => {

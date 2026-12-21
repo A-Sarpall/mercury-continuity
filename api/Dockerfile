@@ -10,7 +10,7 @@ RUN apt-get update \
 WORKDIR /src
 # Dependencies first, so they're cached when only application code changes.
 COPY cabal.project cabal.project.freeze continuity.cabal ./
-RUN cabal update && cabal build --only-dependencies exe:continuity-api
+RUN cabal update && cabal build --only-dependencies all
 COPY src ./src
 COPY app ./app
 COPY test ./test

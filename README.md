@@ -2,34 +2,129 @@
 
 **Payment-incident recovery for business banking customers. An independent prototype.**
 
-> Continuity is an independent, unofficial prototype. It is not affiliated with or endorsed by
+> Continuity is an independent prototype built for Mercury. It is not affiliated with or endorsed by
 > Mercury. Every company, person and payment in it is synthetic, and no real money moves.
 
-In December 2026 a payment vendor problem at one of Mercury's partner banks (Choice Financial Group)
-delayed wires, cancelled payroll drawdowns, and held up checks for about a week. Mercury's status page
-told customers to send urgent payments by ACH, and later told them *not* to send duplicates "even by
-ACH", because the original might still go through. Each customer was left to work out, transaction
-by transaction, what had happened to them. The timeline is in [docs/RESEARCH.md](docs/RESEARCH.md).
+<p>
+  <img src="docs/screenshots/warning-queued.png" alt="Pre-send review: a new ACH payment to Kestrel Machining Co. compared side by side with the original wire still queued at the partner bank, with the reasons they match and the amount at risk" width="100%">
+</p>
 
-Continuity answers the five questions a business has during an incident like that, from its own data:
+## The problem
 
-1. **Which of my payments are affected?** Each payment is classified as canceled, delayed, at risk,
-   or completed late, and labelled *confirmed* (observed status) or *estimated* (in scope, not yet late).
+On Dec 8, 2026, a vendor problem at Choice Financial Group, one of Mercury's partner banks, stopped
+wires, wire drawdowns and checks for accounts held there. Payments were disrupted for about three
+days and drawdowns for six. Mercury's status page gave advice that changed as the incident went on:
+- On Dec 9 it said to send urgent payments by ACH.
+- That evening it started saying *"please don't send a duplicate, even by ACH. The original payment
+  may still go through."*
+- Payroll drawdowns from Dec 8–11 were canceled, and providers "may not receive a rejection notice".
+
+A status page speaks to every customer at once. Each business had to work out for itself, payment by
+payment, what had happened to its money and what to do. The sourced timeline is in
+[docs/RESEARCH.md §2](docs/RESEARCH.md#2-the-december-2026-choice-financial-group-disruption).
+
+## What Continuity does
+
+It answers, from the customer's own data, the five questions a business has during an incident:
+
+1. **Which of my payments are affected?** Each payment is classified as canceled, delayed, at risk
+   or completed late. Each classification is labelled *confirmed* (an observed status) or
+   *estimated* (in scope, not yet late).
 2. **How much money is affected?** Totals are split into confirmed and estimated.
-3. **Which payments need me to act?** A recovery checklist is generated from state, with owners and
-   deadlines. It updates itself as payments settle.
+3. **Which payments need me to act?** A recovery checklist is generated from state, with an owner and
+   a deadline for each step. It updates itself as payments settle.
 4. **Could I pay someone twice?** Duplicate-payment detection works across ACH, wires, drawdowns and
-   checks. Every match shows the signals behind it, recurring payments are not flagged, and detection
-   never moves money. The same check runs *before* a new payment is sent.
-5. **What do I need to do to fully recover?** The checklist includes the easy-to-forget step of
-   restoring a lowered drawdown limit before the next payroll.
+   checks.
+   - Every match shows the signals behind it.
+   - Recurring payments are not flagged.
+   - The same check runs *before* a new payment is sent (pictured above).
+   - Detection only flags; it never moves money.
+5. **What do I need to do to fully recover?** That includes the easy-to-forget step of restoring a
+   lowered drawdown limit before the next payroll.
 
 An internal operations interface lets incident staff:
-- scope and preview an incident
-- publish updates that every customer sees in their own context
+- scope an incident and publish updates that each customer sees in their own context
 - work a queue of Mercury-owned recovery steps
-- investigate any customer
+- stop the original of a customer-confirmed duplicate pair (never the replacement)
 - inspect the webhook inbox and audit log
+
+**Try it:** the live demo (link coming with deployment) opens with a one-screen introduction and a
+90-second guided demo. Each visitor gets a private copy of the simulation.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.png" alt="Customer home during the incident: the five questions answered from the customer's own payments"></td>
+    <td width="50%"><img src="docs/screenshots/duplicate-review.png" alt="Duplicate review: each flagged pair with its score, evidence for and against, and the amount at risk"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/warning-canceled.png" alt="Pre-send review when the original was canceled: the replacement is reasonable, and the risk is only that the provider re-requests the original"></td>
+    <td><img src="docs/screenshots/ops-customer.png" alt="Operations view of one customer: affected payments, duplicate cases, and the action to stop only the original queued wire"></td>
+  </tr>
+</table>
+
+## Evidence, and what it doesn't show
+
+- The incident timeline and the status-page advice are verified from the primary source.
+- Public customer posts show confusion about wire status. They are tagged *Anecdotal*
+  ([RESEARCH.md §3](docs/RESEARCH.md#3-customer-evidence)).
+- **No source shows that any customer actually paid twice, and no interviews were conducted.**
+  Continuity addresses the risk Mercury itself documented. It makes no claim of observed harm.
+
+Every claim in the docs is tagged [Verified], [Secondary], [Anecdotal] or [Hypothesis].
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["React 19 + TypeScript<br/>Redux Toolkit / RTK Query"] -->|"/api (JSON)"| API["Servant API<br/>one DB transaction per request"]
+  API --> V["Views<br/>(read models)"]
+  API --> A["Actions<br/>RBAC + audit row"]
+  API --> E["Events<br/>verify → inbox → apply"]
+  A --> R["recomputeOrg<br/>impacts · duplicate cases · recovery tasks"]
+  E --> R
+  R --> D["Pure domain<br/>Money · StateMachine · Impact · Duplicates · Recovery"]
+  V --> DB[("PostgreSQL 16")]
+  A --> DB
+  E --> DB
+  R --> DB
+```
+
+This is a modular monolith: one Haskell process, one Postgres database, one single-page app.
+- All financial classification lives in pure, unit-tested Haskell modules. The frontend never
+  computes a financial fact.
+- Webhooks use Mercury's documented event format. Redeliveries are recognized by event id.
+  Out-of-order updates are merged per field by `resourceVersion`. Illegal transitions are
+  quarantined rather than applied.
+
+Details: [ARCHITECTURE.md](docs/ARCHITECTURE.md), [DATABASE.md](docs/DATABASE.md).
+
+## Key decisions
+
+The full log with alternatives is in [DECISIONS.md](docs/DECISIONS.md).
+
+| Decision | Why |
+|---|---|
+| Mercury's stack: Haskell (Servant, persistent/esqueleto), Postgres, React/TS/Redux | Match the team's stack (D2) |
+| Integer cents, exact parsing at the boundary | No floating-point money; sub-cent input is rejected (D3) |
+| Per-field versions instead of "last event wins" | Out-of-order webhooks can't regress a field (D5) |
+| Derived state recomputed, not incrementally maintained | Idempotent and easy to verify (D6) |
+| Explainable additive scoring for duplicates, not ML | Every flag shows its reasons; no training data exists (D8) |
+| Only flag; stopping a payment needs customer confirmation and an ops action | Detection never moves money (D9) |
+| Warning advice depends on whether the original can still move money | Waiting is wrong when payroll's original was canceled (D18) |
+| Simulated clock | The scenario is deterministic and replayable (D13) |
+
+## Safety rules
+
+- **No real money movement.** No Mercury write endpoint is ever called.
+- **No real customer data.** All companies, people and transactions are synthetic
+  (`api/src/Continuity/Simulation/Seed.hs`).
+- **Secrets stay in environment variables.** No credentials are in the repository or in the hosted
+  demo.
+- The optional Mercury **sandbox** import is read-only (`GET /accounts`, `GET /transactions`),
+  local-only, and the hosted API refuses to start if a sandbox token is set.
+- **Every state-changing action writes an audit row** in the same database transaction.
+- **Tenant isolation.** Tenant scope comes from the user, never from a client-supplied id. In the
+  hosted demo each visitor has an isolated world that expires when idle.
 
 ## Run it locally
 
@@ -41,54 +136,58 @@ scripts/db.sh start                         # project-local Postgres cluster in 
 (cd web && npm install && npm run dev)      # UI on http://localhost:5173
 ```
 
-No credentials are needed. Open the app and follow the **Guided demo** bar (about 90 seconds), or
-open **Simulation** to step through the eight scenario steps yourself. Use the persona menu to switch between customers (Priya, an admin at Halcyon Robotics, is the
-main one) and operations staff. **Reset** restores the starting state. A walkthrough is in
-[docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+No credentials are needed.
+- Choose **Start the guided demo** in the introduction, or open **Simulation** to run the eight
+  scenario steps yourself.
+- The avatar menu switches personas: Priya, the admin at Halcyon Robotics, is the main one, alongside
+  Mercury operations staff.
+- **Reset** restores the starting state.
 
-Configuration is optional; see [.env.example](.env.example). The API reads environment variables
-directly, so export them, for example with `set -a; source .env; set +a`.
+The script is in [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Optional configuration is in
+[.env.example](.env.example).
 
 ## Tests
 
-```bash
-(cd api && cabal test)                 # 98 hspec examples: domain rules, events, scenario, authorization, sandbox adapter, public-demo worlds
-(cd web && npm test)                   # unit tests (money parsing)
-(cd web && npx playwright test)        # 7 end-to-end tests through the UI (API must be running)
-```
+| Suite | Count | Covers |
+|---|---|---|
+| `cd api && cabal test` (hspec) | 98 examples | Money, state machine, impact, duplicates, recovery rules, event ingestion, the 8-step scenario, authorization, sandbox adapter, public-demo worlds |
+| `cd web && npm test` (vitest) | 3 | Money parsing |
+| `cd web && npx playwright test` | 8 end-to-end | Disclosure on every page, a customer decision and an ops cancellation agreeing across both interfaces, all eight steps, reset, a bookkeeper denied a decision, the pre-send warning, the guided demo, the first-visit intro |
 
-## Stack
+CI runs the backend and frontend suites on every push.
 
-Haskell (Servant, persistent/esqueleto) and PostgreSQL on the backend; React, TypeScript, Redux
-Toolkit (RTK Query) and Tailwind on the frontend, built with Vite. This matches the stack in Mercury's
-job posting. Design notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+## Limitations
+
+- **Not connected to Mercury.** The sandbox has no webhooks and the public API has no partner-bank
+  field ([RESEARCH.md §5](docs/RESEARCH.md#5-api-capabilities-and-limits-relevant-to-the-build)).
+  The incident view could only be built as an *internal* Mercury feature. The prototype simulates
+  that view using Mercury's documented event format.
+- **Duplicate scoring weights are hand-set**, not calibrated on real data. False-positive and
+  false-negative rates are unknown.
+- **Demo auth** is persona-based (`X-Demo-User`). There is no real login.
+- **Free hosting.** The API sleeps when idle; the first request can take up to a minute while it
+  wakes.
+- **What isn't built:** notifications and the other items in [ROADMAP.md](docs/ROADMAP.md).
 
 ## Documents
 
 | | |
 |---|---|
-| [RESEARCH.md](docs/RESEARCH.md) | Sources and evidence, each claim tagged Verified / Secondary / Anecdotal / Hypothesis |
-| [PRD.md](docs/PRD.md) | Problem, personas, user stories, priorities, acceptance criteria, risks |
+| [RESEARCH.md](docs/RESEARCH.md) | Sources and evidence, each claim tagged |
+| [PRD.md](docs/PRD.md) | Problem, personas, user stories, acceptance criteria, risks |
+| [DESIGN.md](docs/DESIGN.md) | What was observed in Mercury's product, the design system, remaining differences |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, event processing, consistency, security |
 | [DATABASE.md](docs/DATABASE.md) | Schema and invariants |
 | [DECISIONS.md](docs/DECISIONS.md) | Decision log with alternatives considered |
-| [METRICS.md](docs/METRICS.md) | What success would mean and how it would be measured. No results are claimed. |
-| [PRODUCT_REVIEW.md](docs/PRODUCT_REVIEW.md) | A critical review from five viewpoints; the five biggest weaknesses and what changed |
-| [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Hosting plan (Vercel + Render + Neon, $0), per-visitor isolation and abuse limits. Prepared, not deployed |
-| [SANDBOX.md](docs/SANDBOX.md) | The optional read-only Mercury sandbox import: safety, token setup, limitations |
+| [METRICS.md](docs/METRICS.md) | What success would mean and how to measure it. No results are claimed |
+| [PRODUCT_REVIEW.md](docs/PRODUCT_REVIEW.md) | A critical review from five viewpoints |
+| [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Hosting (Vercel + Render + Neon, free tiers), per-visitor isolation, abuse limits |
+| [SANDBOX.md](docs/SANDBOX.md) | The optional read-only sandbox import |
 | [ROADMAP.md](docs/ROADMAP.md) | What is not built, and what would come next |
-| [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | A 90-second demo and a 5–7 minute technical demo |
-| [INTERVIEW_PREP.md](docs/INTERVIEW_PREP.md) | How every part works and why, with likely questions |
+| [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | A 90-second demo and a technical demo |
+| [INTERVIEW_PREP.md](docs/INTERVIEW_PREP.md) | How every part works and why |
 
-## What this is not
+---
 
-- It is not connected to Mercury's production systems. An optional, local-only CLI can import accounts
-  and transactions read-only from Mercury's **sandbox** ([SANDBOX.md](docs/SANDBOX.md)), but the
-  sandbox has no webhooks and the API has no partner-bank field
-  ([RESEARCH.md §5](docs/RESEARCH.md#5-api-capabilities-and-limits-relevant-to-the-build)), so the
-  incident view only makes sense as an *internal* Mercury feature. The prototype simulates that
-  internal view, using Mercury's documented event format.
-- It is not evidence that customers were harmed in a particular way. Mercury's status page documents
-  the *risk* of paying twice, and a few customers reported publicly that they couldn't tell what was
-  happening to their wires ([RESEARCH.md §3](docs/RESEARCH.md#3-customer-evidence)). No source shows
-  that anyone actually paid twice, and no interviews were conducted.
+Built by Ahan Saripalli as an independent prototype. Mercury is a fintech company, not a bank;
+banking services are provided by its partner banks. Nothing here is Mercury's code, data or brand.

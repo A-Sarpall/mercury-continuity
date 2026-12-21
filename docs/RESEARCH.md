@@ -248,8 +248,10 @@ rendered by our tools):
   are ~10%-alpha tints with same-hue text.
 - Shape: radius 4/8/12px; **pill-shaped buttons** at 24/32/40px heights; 8px spacing scale; 150–200ms motion.
 
-Continuity uses a related but distinct palette and an open-source typeface (Inter), and identifies
+Continuity uses a related but distinct palette and an open-source typeface (Geist), and identifies
 itself as an independent prototype throughout, so it cannot be mistaken for a Mercury product.
+Layout observations from rendering the demo in a browser (added 2026-12-20) are in
+[DESIGN.md](DESIGN.md).
 
 ## 7. Target role
 

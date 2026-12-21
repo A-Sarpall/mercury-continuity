@@ -196,9 +196,11 @@ flagged draft requires explicit acknowledgement (otherwise the API returns 409).
 - `src/lib/types.ts` mirrors `Continuity.Views` one-to-one. Pages are in `src/pages/customer` and
   `src/pages/ops`, with shared components in `src/components`. Every query renders explicit
   loading, empty and error states.
-- The design follows Mercury's public tokens ([RESEARCH.md §6](RESEARCH.md#6-design-language-demomercurycom)):
-  - Inter instead of the proprietary Arcadia; one indigo accent; tinted status chips; pill buttons.
-  - Dense tables, with a mobile tab bar under 768px.
+- The design follows conventions observed in Mercury's public demo ([DESIGN.md](DESIGN.md)):
+  - Geist instead of the proprietary Arcadia; one indigo accent; tinted status chips; pill buttons.
+  - Tokens in `src/index.css`, components in `src/components/ui.tsx`; a comfortable density for
+    customers and a compact one for operations.
+  - A navigation drawer and two-line transaction lists on phones.
   - No charts other than one proportional bar list on the ops dashboard.
 
 ## Tests

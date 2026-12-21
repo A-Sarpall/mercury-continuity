@@ -79,9 +79,9 @@ Dec 8–14, so due dates and "late" classification behave as they would have at 
 wall-clock use is webhook signature timestamps, which must be real to pass the 5-minute tolerance.
 
 ### D14. Public design tokens, distinct identity
-The palette and spacing follow Mercury's public CSS tokens. The typeface is Inter, not the
-proprietary Arcadia. There is no Mercury logo, and a permanent banner discloses that this is an
-independent prototype with simulated data.
+The palette and spacing follow Mercury's public CSS tokens. The typeface is Geist (SIL OFL), not the
+proprietary Arcadia. There is no Mercury logo, and a permanent strip discloses that this is an
+independent prototype with simulated data. (Superseded in part by D20; the typeface was Inter until then.)
 
 ### D15. Ops sees every customer, including unaffected ones
 An earlier version hid unaffected generated organizations from the ops customer list. That made the
@@ -115,3 +115,14 @@ pending, that could be the customer's replacement, which the server refuses. The
 `cancellationTargetId`, computed by the same `Recovery.cancellationTarget` rule the action enforces.
 A successful cancellation also completes the matching checklist step, credited to the operator.
 Previously recompute retired it as "no longer needed", which erased who prevented the double payment.
+
+### D20. Follow Mercury's observed layout conventions; keep the demo controls secondary
+The first interface followed Mercury's CSS tokens but not its layout: grey canvas, every section in a
+card, a loud guide banner above every page, and a native persona `<select>`. Studying Mercury's public
+demo ([DESIGN.md](DESIGN.md)) showed a white working surface, unboxed tables, tinted secondary buttons,
+raised cents, and onboarding as a collapsible floating panel. The redesign adopts those conventions
+with an open-source typeface (Geist). The guided demo moves into a floating card and the simulation
+controls into a slide-over, so the product, not the demo machinery, is what a visitor sees first.
+The pre-send warning became a dedicated review step that compares the two payments side by side,
+because that comparison is the decision the customer is making. No financial logic changed.
+

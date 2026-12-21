@@ -187,6 +187,6 @@ Run the same story, but stop at each step to show how it works. Times are cumula
 - Persona headers stand in for real sessions.
 - The simulator stands in for real webhooks.
 - With internal access: partner-bank attribution, processor status, real incident scope, and
-  calibration against confirmed duplicates ([INTERVIEW_PREP.md](INTERVIEW_PREP.md)).
+  calibration against confirmed duplicates ([ROADMAP.md](ROADMAP.md)).
 
 **Close.** "Happy to go deeper on any layer. The decisions log records why each choice was made."

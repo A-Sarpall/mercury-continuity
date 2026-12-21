@@ -185,7 +185,6 @@ CI runs the backend and frontend suites on every push.
 | [SANDBOX.md](docs/SANDBOX.md) | The optional read-only sandbox import |
 | [ROADMAP.md](docs/ROADMAP.md) | What is not built, and what would come next |
 | [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | A 90-second demo and a technical demo |
-| [INTERVIEW_PREP.md](docs/INTERVIEW_PREP.md) | How every part works and why |
 
 ---
 

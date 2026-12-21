@@ -1,13 +1,13 @@
 import clsx from 'clsx'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useOverviewQuery, useRecoveryQuery } from '../../app/api'
+import { useMeQuery, useOverviewQuery, useRecoveryQuery } from '../../app/api'
 import { usePersona } from '../../app/store'
-import { IconAlert, IconChevron, IconSend } from '../../components/icons'
+import { IconCheckList, IconChevron, IconList, IconSend } from '../../components/icons'
 import SendPayment from '../../components/SendPayment'
 import TxnTable from '../../components/TxnTable'
-import { Button, Certainty, Chip, Empty, IncidentStatus, Money, PageHeader, Panel, Query, Stat } from '../../components/ui'
-import { td, th } from '../../lib/styles'
+import { Button, Certainty, Chip, Empty, IncidentStatus, Money, Notice, PageHeader, Panel, Query, Stat, StatRow } from '../../components/ui'
+import { td, th, tr } from '../../lib/styles'
 import { date, dateTime, money, plural } from '../../lib/format'
 import type { Overview as OverviewT, Task } from '../../lib/types'
 
@@ -15,101 +15,95 @@ export default function Overview() {
   const persona = usePersona()
   const q = useOverviewQuery(persona)
   const rec = useRecoveryQuery(persona)
+  const me = useMeQuery(persona)
   const [sending, setSending] = useState(false)
 
   return (
     <Query q={q} rows={8}>
       {(d) => (
         <>
-          <PageHeader
-            title="Overview"
-            subtitle={`${d.org.name} · ${d.org.industry}`}
-            actions={<Button variant="primary" onClick={() => setSending(true)}><IconSend size={14} /> Send payment</Button>}
-          />
+          <PageHeader title={me.data ? `Welcome, ${me.data.name.split(' ')[0]}` : 'Home'} subtitle={`${d.org.name} · ${d.org.industry}`} />
+          <div className="-mt-3 mb-7 flex flex-wrap gap-2">
+            <Button variant="primary" onClick={() => setSending(true)}><IconSend size={14} /> Send payment</Button>
+            <Link to="/transactions" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-fill px-3.5 text-base text-ink-2 hover:bg-fill-strong"><IconList size={15} /> Transactions</Link>
+            <Link to="/recovery" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-fill px-3.5 text-base text-ink-2 hover:bg-fill-strong"><IconCheckList size={15} /> Recovery checklist</Link>
+          </div>
           {d.org.dataSource === 'mercury_sandbox' && (
-            <div className="mb-4 rounded-xl border border-info/25 bg-info-soft px-4 py-3 text-sm text-ink-2">
-              <strong className="font-semibold text-ink">Imported from the Mercury sandbox.</strong> These accounts and transactions were read
+            <div className="mb-6 rounded-[var(--radius-card)] border border-line bg-sidebar px-4 py-3 text-sm text-ink-2">
+              <span className="text-ink">Imported from the Mercury sandbox.</span> These accounts and transactions were read
               (GET only) from Mercury's test environment and mapped into Continuity's model. They are not simulated, and they are not real
               money. Mercury's API doesn't say which partner bank holds an account, so incident impact isn't computed for this data.
               <div className="mt-1 text-xs text-ink-4">{d.org.description}</div>
             </div>
           )}
-          {d.incidents.filter((i) => i.incident.status !== 'resolved' || i.impact.transactions > 0).slice(0, 2).map(({ incident, impact }) => (
-            <Link
-              key={incident.id}
-              to="/incidents"
-              className={clsx(
-                'mb-4 flex items-start gap-3 rounded-xl border px-4 py-3 transition-colors',
-                incident.status === 'resolved' ? 'border-line bg-surface hover:bg-sidebar' : 'border-warn/25 bg-warn-soft hover:brightness-[0.99]',
-              )}
-            >
-              <IconAlert size={18} className={clsx('mt-0.5 shrink-0', incident.status === 'resolved' ? 'text-ink-4' : 'text-warn')} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-ink">{incident.title}</span>
-                  <IncidentStatus status={incident.status} />
-                </div>
-                <div className="mt-0.5 text-sm text-ink-2">
+          <div className="mb-6 space-y-2">
+            {d.incidents.filter((i) => i.incident.status !== 'resolved' || i.impact.transactions > 0).slice(0, 2).map(({ incident, impact }) => {
+              const active = incident.status !== 'resolved'
+              return (
+                <Notice
+                  key={incident.id}
+                  to="/incidents"
+                  tone={!active ? 'ok' : impact.transactions > 0 ? 'warn' : 'info'}
+                  title={<span className="flex flex-wrap items-center gap-x-2 gap-y-1">{incident.title} <IncidentStatus status={incident.status} /></span>}
+                  action={<IconChevron size={16} className="mt-1.5 shrink-0 text-ink-4" />}
+                >
                   {impact.transactions > 0
-                    ? <>Affects <strong className="font-semibold">{impact.transactions} of your payments</strong> ({money(impact.amountCents)}). </>
+                    ? <>{active ? 'Affects' : 'Affected'} <span className="text-ink">{plural(impact.transactions, 'of your payments', 'of your payments')}</span> ({money(impact.amountCents)}). </>
                     : <>None of your payments are affected. </>}
-                  <span className="text-ink-3">Last update {dateTime(incident.lastUpdateAt)} ET.</span>
-                </div>
-              </div>
-              <IconChevron size={16} className="mt-1 shrink-0 text-ink-4" />
-            </Link>
-          ))}
+                  Last update {dateTime(incident.lastUpdateAt)} ET.
+                </Notice>
+              )
+            })}
+          </div>
 
-          <div className="mb-4 grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-line bg-surface p-4 md:grid-cols-3 lg:grid-cols-6">
+          <StatRow cols={6} className="mb-10">
             <Stat label="Available balance" value={money(d.totals.availableCents)} hint={plural(d.accounts.length, 'account')} />
             <Stat label="Pending outgoing" value={money(d.pending.outgoingCents)} hint={plural(d.pending.outgoingCount, 'payment')} />
             <Stat label="Pending incoming" value={money(d.pending.incomingCents)} hint={plural(d.pending.incomingCount, 'payment')} />
             <Stat label="Affected by incidents" value={money(d.impact.amountCents)} tone={d.impact.amountCents > 0 ? 'warn' : undefined} hint={d.impact.estimatedCents > 0 ? `${money(d.impact.estimatedCents)} estimated` : 'All confirmed'} />
             <Stat label="Your recovery steps" value={d.recovery.openCustomer} tone={d.recovery.openCustomer > 0 ? 'bad' : undefined} hint={d.recovery.nextDueAt ? `Next due ${date(d.recovery.nextDueAt)}` : 'Nothing due'} />
             <Stat label="Possible duplicates" value={d.duplicates.open} tone={d.duplicates.open > 0 ? 'bad' : undefined} hint={d.duplicates.open ? `${money(d.duplicates.openExposureCents)} at risk` : 'None open'} />
-          </div>
+          </StatRow>
 
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-            <div className="space-y-4">
+          <div className="grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="min-w-0 space-y-10">
               <FiveQuestions d={d} tasks={rec.data?.tasks ?? []} />
-              <Panel title="Recent activity" flush actions={<Link to="/transactions" className="text-xs font-medium text-accent">View all</Link>}>
+              <Panel title="Recent transactions" flush actions={<Link to="/transactions" className="inline-flex items-center gap-0.5 text-sm text-accent hover:text-accent-hover">View all <IconChevron size={14} /></Link>}>
                 {d.recent.length ? <TxnTable rows={d.recent} compact /> : <Empty title="No transactions yet" />}
               </Panel>
             </div>
-            <div className="space-y-4">
-              <Panel title="Accounts" flush>
-                <table className="w-full">
-                  <tbody>
-                    {d.accounts.map((a) => (
-                      <tr key={a.id} className="border-b border-line last:border-0">
-                        <td className={td}>
-                          <div className="font-medium text-ink">{a.name} ••{a.last4}</div>
-                          <div className="text-xs text-ink-4">{a.kind === 'savings' ? 'Savings' : 'Checking'} · {a.partnerBank}</div>
-                        </td>
-                        <td className={clsx(td, 'text-right')}>
-                          <Money cents={a.availableCents} className="font-medium text-ink" />
-                          {a.availableCents !== a.currentCents && <div className="tabular text-xs text-ink-4">{money(a.currentCents)} current</div>}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            <div className="space-y-6">
+              <Panel title="Accounts" card flush>
+                <ul>
+                  {d.accounts.map((a) => (
+                    <li key={a.id} className="border-b border-line px-4 py-3 last:border-0">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="truncate text-ink">{a.name} ••{a.last4}</span>
+                        <Money cents={a.availableCents} className="text-ink" />
+                      </div>
+                      <div className="mt-0.5 flex justify-between gap-3 text-xs text-ink-4">
+                        <span className="truncate">{a.kind === 'savings' ? 'Savings' : 'Checking'} · {a.partnerBank}</span>
+                        {a.availableCents !== a.currentCents && <span className="tabular shrink-0" title="Current balance, before pending payments">{money(a.currentCents)} current</span>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </Panel>
-              <Panel title="Upcoming obligations" flush>
+              <Panel title="Upcoming obligations" card flush>
                 {d.upcoming.length === 0 ? (
                   <Empty title="Nothing due in the next 30 days" />
                 ) : (
                   <table className="w-full">
-                    <thead><tr className="border-b border-line"><th className={th}>Due</th><th className={th}>Obligation</th><th className={clsx(th, 'text-right')}>Amount</th></tr></thead>
+                    <thead><tr className="border-b border-line"><th className={clsx(th, 'h-9')}>Due</th><th className={clsx(th, 'h-9')}>Obligation</th><th className={clsx(th, 'h-9 text-right')}>Amount</th></tr></thead>
                     <tbody>
                       {d.upcoming.map((u) => (
-                        <tr key={u.obligation.id} className="border-b border-line last:border-0">
-                          <td className={clsx(td, 'tabular whitespace-nowrap text-ink-3')}>{date(u.obligation.dueAt)}</td>
+                        <tr key={u.obligation.id} className={clsx(tr, 'text-sm')}>
+                          <td className={clsx(td, 'tabular align-top whitespace-nowrap text-ink-3')}>{date(u.obligation.dueAt)}</td>
                           <td className={td}>
                             <div className="text-ink">{u.obligation.description}</div>
-                            <div className="mt-0.5">{u.covered ? <Chip tone="ok">Payment {u.paymentStatuses.includes('sent') ? 'sent' : 'scheduled'}</Chip> : <Chip>Not yet paid</Chip>}</div>
+                            <div className="mt-1">{u.covered ? <Chip tone="ok">Payment {u.paymentStatuses.includes('sent') ? 'sent' : 'scheduled'}</Chip> : <Chip>Not yet paid</Chip>}</div>
                           </td>
-                          <td className={clsx(td, 'text-right')}><Money cents={u.obligation.amountCents} /></td>
+                          <td className={clsx(td, 'text-right align-top')}><Money cents={u.obligation.amountCents} className="text-ink" /></td>
                         </tr>
                       ))}
                     </tbody>
@@ -144,7 +138,7 @@ function FiveQuestions({ d, tasks }: { d: OverviewT; tasks: Task[] }) {
       q: 'How much money is affected?',
       a: d.impact.amountCents === 0 ? 'None.' : (
         <span className="inline-flex flex-wrap items-baseline gap-x-2">
-          <span className="tabular font-medium text-ink">{money(d.impact.amountCents)}</span>
+          <span className="tabular text-ink">{money(d.impact.amountCents)}</span>
           {d.impact.estimatedCents === 0 ? <Certainty value="confirmed" /> : (
             <>
               <span className="text-ink-3">{money(d.impact.confirmedCents)} <Certainty value="confirmed" /></span>
@@ -157,7 +151,7 @@ function FiveQuestions({ d, tasks }: { d: OverviewT; tasks: Task[] }) {
     },
     {
       q: 'Which payments need me to act?',
-      a: open.length === 0 ? (mercury.length ? `Nothing for you. Mercury is handling ${mercury.length} step${mercury.length > 1 ? 's' : ''}.` : 'Nothing. Delayed payments will complete on their own.') : `${open.length} step${open.length > 1 ? 's' : ''}: ${open[0].title.replace(/\.$/, '')}${open.length > 1 ? `, and ${open.length - 1} more` : ''}.`,
+      a: open.length === 0 ? (mercury.length ? `Nothing for you. Mercury is handling ${mercury.length} step${mercury.length > 1 ? 's' : ''}.` : d.impact.transactions > 0 && d.recovery.open > 0 ? 'Nothing. Delayed payments will complete on their own.' : 'Nothing.') : `${open.length} step${open.length > 1 ? 's' : ''}: ${open[0].title.replace(/\.$/, '')}${open.length > 1 ? `, and ${open.length - 1} more` : ''}.`,
       to: '/recovery',
     },
     {
@@ -172,13 +166,13 @@ function FiveQuestions({ d, tasks }: { d: OverviewT; tasks: Task[] }) {
     },
   ]
   return (
-    <Panel title="Your incident summary" flush>
+    <Panel title="Your incident summary" flush actions={<span className="text-xs text-ink-4">From your own payments</span>}>
       <dl>
         {rows.map((r) => (
-          <Link key={r.q} to={r.to} className="group grid grid-cols-[minmax(0,240px)_minmax(0,1fr)_16px] items-baseline gap-3 border-b border-line px-4 py-2.5 last:border-0 hover:bg-sidebar">
-            <dt className="text-sm text-ink-3">{r.q}</dt>
-            <dd className="text-sm text-ink-2">{r.a}</dd>
-            <IconChevron size={14} className="self-center text-ink-5 group-hover:text-ink-3" />
+          <Link key={r.q} to={r.to} className="group grid grid-cols-1 gap-x-4 gap-y-0.5 border-b border-line px-3 py-3 transition-colors last:border-0 hover:bg-sidebar sm:grid-cols-[264px_minmax(0,1fr)_16px] sm:items-baseline">
+            <dt className="text-sm text-ink-4">{r.q}</dt>
+            <dd className="text-base text-ink">{r.a}</dd>
+            <IconChevron size={14} className="hidden self-center text-ink-5 group-hover:text-ink-3 sm:block" />
           </Link>
         ))}
       </dl>

@@ -6,7 +6,7 @@ import {
 import { usePersona } from '../../app/store'
 import { IncidentScope, IncidentTimeline } from '../../components/IncidentTimeline'
 import { Button, Empty, ErrorNote, Field, IncidentStatus, Money, PageHeader, Panel, Query, Stat } from '../../components/ui'
-import { inputClass, td, th } from '../../lib/styles'
+import { inputClass, selectClass, td, th } from '../../lib/styles'
 import { money } from '../../lib/format'
 import type { Incident } from '../../lib/types'
 
@@ -31,13 +31,13 @@ export default function Incidents() {
       />
       {creating && <CreateIncident onDone={() => setCreating(false)} />}
       <Query q={q}>
-        {(list) => list.length === 0 ? <Panel><Empty title="No incidents" /></Panel> : (
-          <div className="space-y-6">
+        {(list) => list.length === 0 ? <Panel card><Empty title="No incidents" /></Panel> : (
+          <div className="space-y-12">
             {list.map(({ incident, impact, businesses }) => (
-              <div key={incident.id} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-                <Panel title={<span className="flex items-center gap-2">{incident.title} <IncidentStatus status={incident.status} /></span>}>
-                  <p className="mb-4 text-sm text-ink-3">{incident.summary}</p>
-                  <div className="mb-4 grid grid-cols-3 gap-4">
+              <div key={incident.id} className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+                <Panel title={<span className="flex flex-wrap items-center gap-2">{incident.title} <IncidentStatus status={incident.status} /></span>}>
+                  <p className="mb-4 text-base text-ink-3">{incident.summary}</p>
+                  <div className="mb-5 grid grid-cols-3 gap-4 border-y border-line py-3">
                     <Stat label="Businesses" value={businesses} />
                     <Stat label="Payments" value={impact.transactions} />
                     <Stat label="Value" value={money(impact.amountCents)} />
@@ -45,7 +45,7 @@ export default function Incidents() {
                   <IncidentScope incident={incident} />
                   {isLead && incident.status !== 'resolved' && <PublishUpdate incident={incident} />}
                 </Panel>
-                <Panel title="Published updates"><IncidentTimeline incident={incident} /></Panel>
+                <Panel title="Published updates" card className="self-start"><IncidentTimeline incident={incident} /></Panel>
               </div>
             ))}
           </div>
@@ -64,7 +64,7 @@ function Checks({ options, value, onChange, name }: { options: { id: string; lab
     <fieldset className="flex flex-wrap gap-1.5">
       <legend className="sr-only">{name}</legend>
       {options.map((o) => (
-        <label key={o.id} className={clsx('inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs', value.includes(o.id) ? 'border-accent bg-accent-soft text-accent' : 'border-line-strong text-ink-3')}>
+        <label key={o.id} className={clsx('inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm transition-colors', value.includes(o.id) ? 'border-accent bg-accent-soft text-accent' : 'border-line-strong text-ink-3 hover:bg-sidebar')}>
           <input type="checkbox" className="sr-only" checked={value.includes(o.id)} onChange={() => onChange(toggle(value, o.id))} />
           {o.label}
         </label>
@@ -88,16 +88,16 @@ function CreateIncident({ onDone }: { onDone: () => void }) {
   const setScope = (patch: Partial<typeof f>) => { setF({ ...f, ...patch }); p.reset() }
 
   return (
-    <Panel title="Declare incident" className="mb-6">
+    <Panel title="Declare incident" card className="mb-10">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-3">
           <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_140px]">
             <Field label="Title"><input className={inputClass} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="e.g. Delayed checks at Column N.A." /></Field>
             <Field label="Severity">
-              <select className={inputClass} value={f.severity} onChange={(e) => setF({ ...f, severity: e.target.value })}><option value="minor">Minor</option><option value="major">Major</option><option value="critical">Critical</option></select>
+              <select className={selectClass} value={f.severity} onChange={(e) => setF({ ...f, severity: e.target.value })}><option value="minor">Minor</option><option value="major">Major</option><option value="critical">Critical</option></select>
             </Field>
           </div>
-          <Field label="Customer-facing summary"><textarea className={clsx(inputClass, 'h-16 py-1.5')} value={f.summary} onChange={(e) => setF({ ...f, summary: e.target.value })} /></Field>
+          <Field label="Customer-facing summary"><textarea className={clsx(inputClass, 'h-20 py-2')} value={f.summary} onChange={(e) => setF({ ...f, summary: e.target.value })} /></Field>
           <Field label="Partner banks"><Checks name="Partner banks" options={BANKS.map((b) => ({ id: b.id, label: b.name }))} value={f.banks} onChange={(v) => setScope({ banks: v })} /></Field>
           <Field label="Payment methods"><Checks name="Payment methods" options={RAILS} value={f.rails} onChange={(v) => setScope({ rails: v })} /></Field>
           <Field label="Direction"><Checks name="Direction" options={[{ id: 'outgoing', label: 'Money out' }, { id: 'incoming', label: 'Money in' }]} value={f.directions} onChange={(v) => setScope({ directions: v })} /></Field>
@@ -107,8 +107,8 @@ function CreateIncident({ onDone }: { onDone: () => void }) {
           </div>
           <Field label="First update (optional)"><input className={inputClass} value={f.firstUpdate} onChange={(e) => setF({ ...f, firstUpdate: e.target.value })} placeholder="We are investigating…" /></Field>
         </div>
-        <div className="rounded-lg border border-line bg-sidebar p-3">
-          <div className="mb-2 text-xs font-medium text-ink-2">Impact preview</div>
+        <div className="rounded-[var(--radius-card)] bg-sidebar p-4">
+          <div className="mb-2 text-sm text-ink">Impact preview</div>
           {p.data ? (
             <>
               <div className="grid grid-cols-3 gap-3">
@@ -153,10 +153,10 @@ function PublishUpdate({ incident }: { incident: Incident }) {
 
   return (
     <div className="mt-4 space-y-3 border-t border-line pt-4">
-      <div className="text-xs font-medium text-ink-2">Publish update</div>
+      <div className="text-sm text-ink">Publish update</div>
       <div className="grid gap-3 md:grid-cols-[160px_minmax(0,1fr)]">
         <Field label="Status">
-          <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select className={selectClass} value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="investigating">Investigating</option><option value="identified">Identified</option><option value="monitoring">Monitoring</option>
           </select>
         </Field>

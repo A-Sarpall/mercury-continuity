@@ -21,57 +21,57 @@ export default function DuplicateCard({ c, focusId, readOnly }: { c: DuplicateCa
   const canDecide = !readOnly && c.status === 'open' && me.data?.role === 'admin'
 
   return (
-    <section className="rounded-xl border border-line bg-surface" aria-label={`Duplicate case: ${c.riskSummary}`}>
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3">
-        <div className="min-w-0">
+    <section className="rounded-[var(--radius-card)] border border-line bg-surface" aria-label={`Duplicate case: ${c.riskSummary}`}>
+      <header className="flex items-start justify-between gap-4 px-5 pt-4 pb-3">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Chip tone={statusTone[c.status]}>{statusText[c.status]}</Chip>
             {c.status === 'open' && <Chip tone={c.confidence === 'high' ? 'bad' : 'warn'} title="Score out of 100 from the signals below">{c.confidence === 'high' ? 'High' : 'Medium'} confidence · {c.score}</Chip>}
             {c.conditional && <Chip tone="info" title="One side is canceled; it only becomes a double payment if re-attempted.">Conditional</Chip>}
           </div>
-          <p className="mt-1.5 text-sm font-medium text-ink">{c.riskSummary}</p>
+          <p className="mt-2 text-md text-ink">{c.riskSummary}</p>
         </div>
-        <div className="text-right">
-          <div className="text-2xs text-ink-4">At risk</div>
-          <Money cents={c.exposureCents} className="text-md font-semibold text-ink" />
+        <div className="shrink-0 text-right">
+          <div className="text-xs text-ink-4">At risk</div>
+          <Money cents={c.exposureCents} className="text-xl text-ink" />
         </div>
       </header>
 
-      <div className="grid gap-0 md:grid-cols-2">
+      <div className="mx-5 grid overflow-hidden rounded-[var(--radius-control)] border border-line md:grid-cols-2">
         {c.transactions.map((t, i) => (
-          <Link key={t.id} to={`/transactions/${t.id}`} className={clsx('block px-4 py-3 hover:bg-sidebar', i === 0 && 'md:border-r', 'border-b border-line', focusId === t.id && 'bg-accent-soft/40')}>
+          <Link key={t.id} to={`/transactions/${t.id}`} className={clsx('block px-4 py-3 transition-colors hover:bg-sidebar', i === 0 && 'border-b border-line md:border-r md:border-b-0', focusId === t.id && 'bg-accent-soft/50')}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-ink-3">Payment {i + 1} · {t.railLabel}</span>
+              <span className="text-xs text-ink-4">{i === 0 ? 'Original' : 'Second payment'} · {t.railLabel}</span>
               <StatusChip status={t.status} />
             </div>
             <div className="mt-1 flex items-baseline justify-between gap-2">
-              <span className="truncate text-sm text-ink">{t.externalMemo ?? t.counterpartyName}</span>
-              <Money cents={t.amountCents} className="text-sm font-medium" />
+              <span className="truncate text-sm text-ink-2">{t.externalMemo ?? t.counterpartyName}</span>
+              <Money cents={t.amountCents} className={clsx('text-md', t.status === 'cancelled' || t.status === 'failed' ? 'text-ink-4 line-through decoration-ink-5' : 'text-ink')} />
             </div>
             <div className="mt-0.5 text-2xs text-ink-4">{dateTime(t.createdAt)} ET · {t.accountName} ••{t.accountLast4}</div>
           </Link>
         ))}
       </div>
 
-      <div className="grid gap-4 px-4 py-3 md:grid-cols-2">
+      <div className="grid gap-5 px-5 py-4 md:grid-cols-2">
         <div>
-          <div className="mb-1.5 text-2xs font-medium uppercase tracking-wide text-ink-4">Why this was flagged</div>
+          <div className="mb-2 text-sm text-ink">Why this was flagged <span className="tabular text-xs text-ink-4">· score {c.score}/100</span></div>
           <ul className="space-y-1">
             {c.reasons.map((r, i) => (
               <li key={i} className="flex gap-2 text-sm text-ink-2">
-                <span className="tabular w-8 shrink-0 text-right text-xs font-medium text-bad">+{r.points}</span>
+                <span className="tabular w-8 shrink-0 text-right text-xs leading-5 text-ink-4">+{r.points}</span>
                 <span>{r.detail}</span>
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <div className="mb-1.5 text-2xs font-medium uppercase tracking-wide text-ink-4">Evidence against</div>
+          <div className="mb-2 text-sm text-ink">Evidence against</div>
           {c.counterEvidence.length ? (
             <ul className="space-y-1">
               {c.counterEvidence.map((r, i) => (
                 <li key={i} className="flex gap-2 text-sm text-ink-2">
-                  <span className="tabular w-8 shrink-0 text-right text-xs font-medium text-ok">{r.points}</span>
+                  <span className="tabular w-8 shrink-0 text-right text-xs leading-5 text-ok">{r.points}</span>
                   <span>{r.detail}</span>
                 </li>
               ))}
@@ -83,13 +83,13 @@ export default function DuplicateCard({ c, focusId, readOnly }: { c: DuplicateCa
       </div>
 
       {c.status !== 'open' && c.decidedAt && (
-        <div className="border-t border-line px-4 py-2.5 text-xs text-ink-3">
+        <div className="border-t border-line px-5 py-3 text-xs text-ink-3">
           {c.decidedBy ? `Decided by ${c.decidedBy}` : 'Closed automatically'} · {dateTime(c.decidedAt)} ET{c.decisionNote ? ` · “${c.decisionNote}”` : ''}
         </div>
       )}
 
       {canDecide && (
-        <div className="border-t border-line px-4 py-3">
+        <div className="border-t border-line px-5 py-3.5">
           {dismissing ? (
             <div className="flex flex-wrap items-center gap-2">
               <input autoFocus className={clsx(inputClass, 'min-w-[260px] flex-1')} placeholder="Why is this not a duplicate? (required, kept in the audit log)" value={note} onChange={(e) => setNote(e.target.value)} />
@@ -107,7 +107,7 @@ export default function DuplicateCard({ c, focusId, readOnly }: { c: DuplicateCa
         </div>
       )}
       {!readOnly && c.status === 'open' && me.data && me.data.role !== 'admin' && (
-        <div className="border-t border-line px-4 py-2.5 text-xs text-ink-4">Only an account admin can confirm or dismiss a possible duplicate.</div>
+        <div className="border-t border-line px-5 py-3 text-xs text-ink-4">Only an account admin can confirm or dismiss a possible duplicate.</div>
       )}
     </section>
   )

@@ -11,8 +11,8 @@ failed partner bank.
 - Run `scripts/db.sh start`, then `cabal run continuity-api` in `api/` and `npm run dev` in `web/`.
 - Open http://localhost:5173 as **Priya Raman · Halcyon Robotics (admin)**.
 - If it isn't a fresh start, use **Simulation → Reset**.
-- Make sure the guide bar is showing; if it was hidden, click **Guide** in the header.
-- Everything is synthetic. The banner says so on every page; say it once out loud.
+- Make sure the guide card is showing (bottom right); if it was hidden, click **Guided demo** in the top bar. On a first visit, the intro dialog's **Start the guided demo** runs step 1.
+- Everything is synthetic. The strip at the top says so on every page; say it once out loud.
 
 Numbers below are what the seeded scenario produces. Don't round them differently on screen and in
 speech.
@@ -68,7 +68,7 @@ remembered.
   simulated data, built from Mercury's public status updates and API docs."
 
 If you are running short on time, skip the optional payroll line. If a click lags, keep talking:
-the guide bar always shows the next step.
+the guide card always shows the next step.
 
 ---
 

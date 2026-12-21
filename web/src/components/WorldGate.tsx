@@ -1,10 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { API_BASE, createWorld, PUBLIC_DEMO, worldId } from '../app/world'
+import { IntroContent, Walkthrough } from './Intro'
+import { WALKTHROUGH_URL } from '../lib/intro'
 import { Button } from './ui'
 
 /**
- * Hosted demo only: wake the (free-tier, sleeping) API and make sure this visitor
- * has a private world before rendering the app. Locally it renders children at once.
+ * Hosted demo only: wake the (free-tier, sleeping) API and make sure this visitor has a private
+ * world before rendering the app. While it wakes, the visitor reads what the demo is about (and can
+ * watch the walkthrough, if one is configured) instead of staring at a spinner. Locally it renders
+ * children at once.
  */
 export default function WorldGate({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(!PUBLIC_DEMO)
@@ -15,7 +19,7 @@ export default function WorldGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!PUBLIC_DEMO) return
     let live = true
-    const timer = setTimeout(() => live && setSlow(true), 1500)
+    const timer = setTimeout(() => live && setSlow(true), 1200)
     ;(async () => {
       try {
         // Health never touches the database; it only wakes the server.
@@ -36,29 +40,36 @@ export default function WorldGate({ children }: { children: ReactNode }) {
 
   if (ready) return <>{children}</>
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
-      <div className="w-full max-w-md rounded-xl border border-line bg-surface p-6 text-center">
-        <div className="text-sm font-semibold text-ink">Continuity</div>
-        <p className="mt-1 text-xs text-ink-4">Independent prototype. Not affiliated with Mercury. All data is simulated.</p>
-        {error ? (
-          <>
-            <p className="mt-5 text-sm text-bad">{error}</p>
-            <Button className="mt-4" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</Button>
-          </>
-        ) : (
-          <>
-            <div className="mx-auto mt-6 h-1 w-40 overflow-hidden rounded-full bg-muted-soft">
-              <div className="h-full w-1/3 animate-[slide_1.2s_ease-in-out_infinite] rounded-full bg-accent" />
-            </div>
-            <p className="mt-4 text-sm text-ink-2">{slow ? 'Waking the demo server…' : 'Preparing your demo…'}</p>
-            {slow && (
-              <p className="mt-1 text-xs leading-relaxed text-ink-4">
-                It runs on free hosting that sleeps when idle, so the first visit can take up to a minute. You'll get your own
-                private copy of the simulation.
-              </p>
+    <div className="flex min-h-screen flex-col bg-sidebar">
+      <div className="border-b border-line px-3 py-1 text-center text-2xs text-ink-3">
+        Independent prototype built for Mercury • Simulated data
+      </div>
+      <div className="flex flex-1 items-start justify-center p-4 pt-[8vh] sm:p-6 sm:pt-[10vh]">
+        <div className="anim-rise w-full max-w-[640px] rounded-[var(--radius-panel)] bg-surface p-6 shadow-[var(--shadow-raised)] sm:p-8">
+          <div className="text-sm text-ink-4">Continuity</div>
+          <h1 className="mt-1 text-2xl font-normal tracking-[-0.015em] text-ink">Payment-incident recovery for business banking</h1>
+          <div className="mt-6"><IntroContent /></div>
+          {WALKTHROUGH_URL && <div className="mt-6"><Walkthrough /></div>}
+          <div className="mt-7 border-t border-line pt-5">
+            {error ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="flex-1 text-sm text-bad">{error}</p>
+                <Button onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-4" role="status">
+                <div className="h-1 w-24 shrink-0 overflow-hidden rounded-full bg-fill">
+                  <div className="h-full w-1/3 animate-[slide_1.2s_ease-in-out_infinite] rounded-full bg-accent" />
+                </div>
+                <p className="text-sm text-ink-3">
+                  {slow
+                    ? 'Waking the demo server. It runs on free hosting that sleeps when idle, so this can take up to a minute. You’ll get your own private copy of the simulation.'
+                    : 'Preparing your private copy of the simulation…'}
+                </p>
+              </div>
             )}
-          </>
-        )}
+          </div>
+        </div>
       </div>
     </div>
   )

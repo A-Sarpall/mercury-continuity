@@ -4,8 +4,8 @@ import { errorMessage, useResetMutation, useRunStepMutation, useSimulationQuery 
 import { toggleSim } from '../app/session'
 import { useAppDispatch } from '../app/store'
 import type { StepLogEntry } from '../lib/types'
-import { IconCheck, IconPlay, IconReset, IconX } from './icons'
-import { Button, ErrorNote } from './ui'
+import { IconCheck, IconPlay, IconReset } from './icons'
+import { Button, ErrorNote, SlideOver } from './ui'
 
 const outcomeTone: Record<string, string> = {
   applied: 'text-ok',
@@ -39,78 +39,77 @@ export default function SimulationPanel() {
   }
 
   return (
-    <aside className="fixed inset-y-0 right-0 z-30 flex w-full max-w-[400px] flex-col border-l border-line bg-surface shadow-[-8px_0_24px_rgba(28,29,41,0.06)]" aria-label="Simulation controls">
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <div>
-          <div className="text-sm font-semibold text-ink">Simulation</div>
-          <div className="text-xs text-ink-4">Replays the Dec 2026 disruption against synthetic customers</div>
+    <SlideOver
+      label="Simulation panel"
+      title="Simulation"
+      subtitle="Replays the Dec 8–14, 2026 disruption against synthetic customers"
+      onClose={() => dispatch(toggleSim(false))}
+      footer={
+        <div className="flex items-center gap-2">
+          <Button variant="primary" className="flex-1" disabled={!next || run.isLoading} onClick={runNext}>
+            <IconPlay size={12} /> {run.isLoading ? 'Running…' : next ? `Run: ${next.title}` : 'Scenario complete'}
+          </Button>
+          {confirmReset ? (
+            <>
+              <Button variant="ghost" onClick={() => setConfirmReset(false)}>Keep</Button>
+              <Button variant="danger" onClick={doReset} disabled={resetState.isLoading}>{resetState.isLoading ? 'Resetting…' : 'Confirm reset'}</Button>
+            </>
+          ) : (
+            <Button onClick={() => setConfirmReset(true)} title="Restore the synthetic world to its starting state"><IconReset size={14} /> Reset</Button>
+          )}
         </div>
-        <Button variant="ghost" size="sm" onClick={() => dispatch(toggleSim(false))} aria-label="Close simulation panel"><IconX /></Button>
-      </div>
-
-      <div className="flex-1 overflow-y-auto">
-        <ol className="px-4 py-3">
-          {sim.data?.steps.map((s, i) => {
-            const isNext = s.key === next?.key
-            return (
-              <li key={s.key} className="relative flex gap-3 pb-3 last:pb-0">
-                <div className="flex flex-col items-center">
-                  <span className={clsx('tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-2xs font-semibold', s.done ? 'bg-ok-soft text-ok' : isNext ? 'bg-accent text-white' : 'bg-muted-soft text-ink-4')}>
-                    {s.done ? <IconCheck size={13} /> : i + 1}
-                  </span>
-                  {i < (sim.data?.steps.length ?? 0) - 1 && <span className="mt-1 w-px flex-1 bg-line" />}
-                </div>
-                <div className={clsx('min-w-0 pb-1', !s.done && !isNext && 'opacity-60')}>
-                  <div className="text-sm font-medium text-ink">{s.title}</div>
-                  <div className="text-2xs text-ink-4">{s.clock}</div>
-                  {(isNext || s.done) && <p className="mt-1 text-xs leading-relaxed text-ink-3">{s.description}</p>}
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-
-        {(run.error || resetState.error) && <div className="px-4"><ErrorNote error={run.error ?? resetState.error} /></div>}
-
-        {log.length > 0 && (
-          <div className="border-t border-line px-4 py-3">
-            <div className="mb-2 text-2xs font-medium uppercase tracking-wide text-ink-4">What happened</div>
-            {log.map((l, i) => (
-              <div key={i} className="mb-3">
-                <div className="mb-1 text-xs font-medium text-ink-2">{l.step}</div>
-                <ul className="space-y-1.5">
-                  {l.entries.map((e, j) => (
-                    <li key={j} className="text-xs leading-relaxed text-ink-3">
-                      {e.kind === 'event' ? (
-                        <span>
-                          <span className="font-mono text-2xs text-ink-4">webhook </span>
-                          {e.text}{' '}
-                          <span className={clsx('font-medium', outcomeTone[e.outcome ?? ''] ?? 'text-ink-3')}>→ {e.outcome?.replace('_', ' ')}</span>
-                          {e.detail && <span className="block text-2xs text-ink-4">{e.detail}</span>}
-                        </span>
-                      ) : (
-                        e.text
-                      )}
-                    </li>
-                  ))}
-                </ul>
+      }
+    >
+      <ol className="px-5 py-4">
+        {sim.data?.steps.map((s, i) => {
+          const isNext = s.key === next?.key
+          return (
+            <li key={s.key} className="relative flex gap-3 pb-4 last:pb-0">
+              <div className="flex flex-col items-center">
+                <span className={clsx('tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-2xs', s.done ? 'bg-accent-soft text-accent' : isNext ? 'bg-accent text-white' : 'bg-fill text-ink-4')}>
+                  {s.done ? <IconCheck size={13} /> : i + 1}
+                </span>
+                {i < (sim.data?.steps.length ?? 0) - 1 && <span className={clsx('mt-1 w-px flex-1', s.done ? 'bg-accent/30' : 'bg-line')} />}
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+              <div className={clsx('min-w-0 pt-0.5', !s.done && !isNext && 'opacity-55')}>
+                <div className="text-sm text-ink">{s.title}</div>
+                <div className="text-2xs text-ink-4">{s.clock}</div>
+                {(isNext || s.done) && <p className="mt-1 text-xs leading-[18px] text-ink-3">{s.description}</p>}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
 
-      <div className="flex items-center gap-2 border-t border-line p-3">
-        <Button variant="primary" className="flex-1" disabled={!next || run.isLoading} onClick={runNext}>
-          <IconPlay size={14} /> {run.isLoading ? 'Running…' : next ? `Run: ${next.title}` : 'Scenario complete'}
-        </Button>
-        {confirmReset ? (
-          <Button variant="danger" onClick={doReset} disabled={resetState.isLoading}>{resetState.isLoading ? 'Resetting…' : 'Confirm reset'}</Button>
-        ) : (
-          <Button onClick={() => setConfirmReset(true)} title="Restore the synthetic world to its starting state"><IconReset size={14} /> Reset</Button>
-        )}
-      </div>
+      {(run.error || resetState.error) && <div className="px-5 pb-3"><ErrorNote error={run.error ?? resetState.error} /></div>}
+
+      {log.length > 0 && (
+        <div className="border-t border-line px-5 py-4">
+          <div className="mb-2 text-xs text-ink-4">What the system did</div>
+          {log.map((l, i) => (
+            <div key={i} className="mb-3">
+              <div className="mb-1 text-xs text-ink-2">{l.step}</div>
+              <ul className="space-y-1.5">
+                {l.entries.map((e, j) => (
+                  <li key={j} className="text-xs leading-[18px] text-ink-3">
+                    {e.kind === 'event' ? (
+                      <span>
+                        <span className="font-mono text-2xs text-ink-4">webhook </span>
+                        {e.text}{' '}
+                        <span className={clsx(outcomeTone[e.outcome ?? ''] ?? 'text-ink-3')}>→ {e.outcome?.replace('_', ' ')}</span>
+                        {e.detail && <span className="block text-2xs text-ink-4">{e.detail}</span>}
+                      </span>
+                    ) : (
+                      e.text
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
       {run.error && <span className="sr-only">{errorMessage(run.error)}</span>}
-    </aside>
+    </SlideOver>
   )
 }

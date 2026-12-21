@@ -1,97 +1,150 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/geist';
 
 /*
-  Design tokens. Informed by the public design tokens of business-banking
-  products (cool grey canvas, white surfaces, single indigo accent, green /
-  magenta money direction, tinted status chips) but deliberately distinct:
-  open-source Inter instead of a proprietary face, and our own values.
+  Continuity design tokens. Every colour, size, radius and shadow in the app comes from here
+  (see docs/DESIGN.md). The values follow conventions observed in Mercury's public product demo
+  (white working surface, lightly tinted sidebar, light-weight type, sentence-case table headers,
+  pill buttons, tinted secondary buttons, a single indigo accent, green for money in), but use an
+  open-source typeface (Geist, SIL OFL) and Continuity's own mark. No Mercury assets are used.
 */
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --color-canvas: #eeeff4;
+  /* Surfaces */
+  --color-canvas: #ffffff;
   --color-surface: #ffffff;
-  --color-sidebar: #f8f9fb;
-  --color-line: #e3e4ea;
-  --color-line-strong: #d4d5de;
+  --color-sidebar: #f8f8fa;
+  --color-fill: #f1f1f4;          /* secondary buttons, hovered rows, inactive tracks */
+  --color-fill-strong: #e7e7ec;   /* their hover and pressed states */
+  --color-line: #ebebef;          /* dividers and card borders */
+  --color-line-strong: #dddde5;   /* input borders */
 
-  --color-ink: #1c1d29;
-  --color-ink-2: #3a3b48;
-  --color-ink-3: #5c5d6b;
-  --color-ink-4: #83848f;
-  --color-ink-5: #a6a7b0;
+  /* Text, darkest to lightest */
+  --color-ink: #1e1e2a;
+  --color-ink-2: #363644;
+  --color-ink-3: #535461;
+  --color-ink-4: #70707d;
+  --color-ink-5: #9d9da8;
 
-  --color-accent: #4f5fd9;
-  --color-accent-hover: #4250c2;
+  /* One accent */
+  --color-accent: #5266eb;
+  --color-accent-hover: #4357d6;
   --color-accent-soft: #eef0fd;
 
-  --color-money-in: #0b6b45;
-  --color-money-out: #1c1d29;
+  /* Money direction */
+  --color-money-in: #036e43;
+  --color-money-out: #1e1e2a;
 
-  --color-ok: #0b6b45;
-  --color-ok-soft: #e5f3ec;
-  --color-warn: #9a4a00;
-  --color-warn-soft: #fbf0e3;
-  --color-bad: #a3194f;
-  --color-bad-soft: #fbe9f0;
-  --color-info: #3b4bc4;
-  --color-info-soft: #eceefc;
-  --color-muted-soft: #eff0f3;
+  /* Status. Text colours pass WCAG AA on white and on their soft backgrounds. */
+  --color-ok: #0c7046;
+  --color-ok-soft: #e7f4ed;
+  --color-warn: #96480a;
+  --color-warn-soft: #fcf0e4;
+  --color-bad: #b0175f;
+  --color-bad-soft: #fcebf2;
+  --color-info: #4252c4;
+  --color-info-soft: #eef0fd;
+  --color-muted-soft: #f1f1f4;
 
-  --text-2xs: 11px;
+  /* Type scale */
+  --text-2xs: 12px;
   --text-2xs--line-height: 16px;
-  --text-xs: 12px;
-  --text-xs--line-height: 16px;
-  --text-sm: 13px;
+  --text-xs: 13px;
+  --text-xs--line-height: 18px;
+  --text-sm: 14px;
   --text-sm--line-height: 20px;
-  --text-base: 14px;
-  --text-base--line-height: 20px;
-  --text-md: 15px;
+  --text-base: 15px;
+  --text-base--line-height: 22px;
+  --text-md: 16px;
   --text-md--line-height: 24px;
   --text-lg: 18px;
   --text-lg--line-height: 26px;
   --text-xl: 22px;
-  --text-xl--line-height: 30px;
+  --text-xl--line-height: 28px;
   --text-2xl: 28px;
   --text-2xl--line-height: 36px;
+  --text-3xl: 34px;
+  --text-3xl--line-height: 40px;
 
-  --font-weight-medium: 520;
-  --font-weight-semibold: 600;
+  /* Light weights, as in the reference; emphasis comes from size and colour more than weight. */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 560;
+
+  --radius-chip: 6px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+
+  --shadow-raised: 0 0 0 1px rgb(112 115 147 / 0.12), 0 1px 3px rgb(4 4 52 / 0.05);
+  --shadow-pop: 0 0 2px rgb(175 178 206 / 0.56), 0 8px 28px rgb(4 4 52 / 0.12);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 html {
   font-family: var(--font-sans);
-  font-feature-settings: 'cv11', 'ss01';
   color: var(--color-ink-2);
   background: var(--color-canvas);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
   font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
 }
+
+/* Table density: customer screens breathe, operations screens are compact. */
+.density-comfortable { --row-py: 12px; }
+.density-compact { --row-py: 8px; }
 
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: 4px;
+/* Amounts: whole dollars at full size, cents smaller and raised, as on bank statements. */
+.money-cents {
+  font-size: 0.66em;
+  vertical-align: 0.42em;
+  line-height: 0;
+  margin-left: 0.04em;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
 @keyframes slide {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(300%); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+.anim-rise { animation: rise 180ms var(--ease-out) both; }
+.anim-fade { animation: fade 160ms ease-out both; }
+.anim-slide-in { animation: slide-in 200ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

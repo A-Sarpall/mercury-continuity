@@ -18,15 +18,15 @@ export default function Duplicates() {
           const open = cases.filter((c) => c.status === 'open')
           const closed = cases.filter((c) => c.status !== 'open')
           return (
-            <div className="space-y-6">
+            <div className="space-y-10">
               {open.length === 0 ? (
-                <Panel><Empty title="No possible duplicates to review" icon={<IconCheck size={20} />}>Recurring payments like rent and payroll are recognized and not flagged.</Empty></Panel>
+                <Panel card><Empty title="No possible duplicates to review" icon={<IconCheck size={20} />}>Recurring payments like rent and payroll are recognized and not flagged.</Empty></Panel>
               ) : (
                 <div className="space-y-4">{open.map((c) => <DuplicateCard key={c.id} c={c} />)}</div>
               )}
               {closed.length > 0 && (
                 <div>
-                  <h2 className="mb-2 text-sm font-semibold text-ink-2">Reviewed</h2>
+                  <h2 className="mb-3 text-lg font-normal text-ink">Reviewed</h2>
                   <div className="space-y-4">{closed.map((c) => <DuplicateCard key={c.id} c={c} />)}</div>
                 </div>
               )}

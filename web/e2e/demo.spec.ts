@@ -1,8 +1,19 @@
 import { expect, type Page, test } from '@playwright/test'
 
 async function as(page: Page, persona: string) {
-  await page.evaluate((p) => localStorage.setItem('continuity.persona', p), persona)
+  await page.evaluate((p) => {
+    localStorage.setItem('continuity.persona', p)
+    localStorage.setItem('continuity.introSeen', '1')
+  }, persona)
 }
+
+/** Switch persona through the account menu in the top bar. */
+async function switchPersona(page: Page, name: string) {
+  await page.getByRole('button', { name: /Viewing as/ }).click()
+  await page.getByRole('menuitemradio', { name: new RegExp(name) }).click()
+}
+
+const nav = (page: Page, name: RegExp) => page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name })
 
 async function runNextStep(page: Page, title: string) {
   const run = page.getByRole('button', { name: `Run: ${title}` })
@@ -21,8 +32,10 @@ test.beforeEach(async ({ page, request }) => {
 })
 
 test('shows the prototype disclosure on every page', async ({ page }) => {
-  await expect(page.getByText('Independent prototype.')).toBeVisible()
-  await expect(page.getByText('No real money moves.')).toBeVisible()
+  await expect(page.getByText(/Independent prototype built for Mercury • Simulated data/)).toBeVisible()
+  await expect(page.getByText(/Not affiliated with or endorsed by Mercury/)).toBeVisible()
+  await nav(page, /^Transactions/).click()
+  await expect(page.getByText(/Independent prototype built for Mercury/)).toBeVisible()
 })
 
 test('flags the duplicate, then a customer decision and an ops action agree across both interfaces', async ({ page }) => {
@@ -35,7 +48,7 @@ test('flags the duplicate, then a customer decision and an ops action agree acro
   await page.getByRole('button', { name: 'Close simulation panel' }).click()
 
   // Customer: the high-confidence Kestrel match is explained and decidable.
-  await page.getByRole('link', { name: 'Duplicate review' }).click()
+  await nav(page, /^Duplicate review/).click()
   const kestrel = page.getByRole('region', { name: /Kestrel Machining/ })
   await expect(kestrel.getByText('Why this was flagged')).toBeVisible()
   await expect(kestrel.getByText(/Both references cite INV2231/)).toBeVisible()
@@ -43,7 +56,7 @@ test('flags the duplicate, then a customer decision and an ops action agree acro
   await expect(kestrel.getByText('Confirmed duplicate')).toBeVisible()
 
   // Ops sees the same decision immediately and can stop only the original queued wire.
-  await page.getByLabel('Viewing as').selectOption('ops-sam')
+  await switchPersona(page, 'Sam Whitaker')
   await expect(page).toHaveURL(/\/ops$/)
   await page.getByRole('link', { name: 'Halcyon Robotics, Inc.' }).click()
   await page.getByRole('button', { name: 'Cancel queued payment' }).click()
@@ -51,8 +64,8 @@ test('flags the duplicate, then a customer decision and an ops action agree acro
   await expect(page.getByText('Cancel queued payment')).toHaveCount(0)
 
   // Back to the customer: no open duplicate for Kestrel remains.
-  await page.getByLabel('Viewing as').selectOption('halcyon-priya')
-  await page.getByRole('link', { name: 'Duplicate review' }).click()
+  await switchPersona(page, 'Priya Raman')
+  await nav(page, /^Duplicate review/).click()
   await expect(page.getByRole('region', { name: /Kestrel Machining/ }).getByText('Needs review')).toHaveCount(0)
 })
 
@@ -63,7 +76,7 @@ test('runs all eight steps to full recovery', async ({ page }) => {
   }
   await expect(page.getByRole('button', { name: 'Scenario complete' })).toBeDisabled()
   await page.getByRole('button', { name: 'Close simulation panel' }).click()
-  await page.getByRole('link', { name: 'Recovery' }).click()
+  await nav(page, /^Recovery/).click()
   await expect(page.getByText('You are fully recovered')).toBeVisible()
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100')
 })
@@ -91,12 +104,17 @@ test('warns before sending a payment that duplicates a queued wire', async ({ pa
   await request.post('http://localhost:8000/api/simulation/steps/outage')
   await page.reload()
   await page.getByRole('button', { name: 'Send payment' }).first().click()
-  await page.getByLabel('To').selectOption({ label: 'Kestrel Machining Co.' })
-  await page.getByLabel('Amount (USD)').fill('48,250.00')
-  await page.getByLabel('Memo / invoice reference').fill('INV-2231')
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('To', { exact: true }).selectOption({ label: 'Kestrel Machining Co.' })
+  await dialog.getByLabel('Amount (USD)').fill('48,250.00')
+  await dialog.getByLabel('Memo / invoice reference').fill('INV-2231')
   await page.getByRole('button', { name: /Review and send/ }).click()
   await expect(page.getByText('This may pay the same obligation twice')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Send anyway' })).toBeVisible()
+  // The review shows both payments side by side and what is at risk.
+  await expect(dialog.getByText('Original payment')).toBeVisible()
+  await expect(dialog.getByText('At risk if both complete')).toBeVisible()
+  await expect(dialog.getByText(/would receive \$96,500\.00 in total/)).toBeVisible()
 })
 
 test('the guided demo leads a first-time visitor from the outage to a prevented double payment', async ({ page, request }) => {
@@ -106,7 +124,7 @@ test('the guided demo leads a first-time visitor from the outage to a prevented 
     await guide.getByRole('button', { name: /Next:|Start the outage/ }).click()
     await expect(guide).not.toHaveText(before ?? '')
   }
-  await expect(guide.getByText(/without paying anyone twice/)).toBeVisible()
+  await expect(guide.getByText(/A partner bank stops processing payments/)).toBeVisible()
   for (let i = 0; i < 4; i++) await next()
 
   // The centerpiece: the visitor tries to re-send the stuck invoice and is warned before money moves.
@@ -134,4 +152,20 @@ test('the guided demo leads a first-time visitor from the outage to a prevented 
 
   const dash = await (await request.get('http://localhost:8000/api/ops/dashboard', { headers: { 'X-Demo-User': 'ops-jordan' } })).json()
   expect(dash.duplicates.prevented).toBe(1)
+})
+
+test('a first-time visitor sees what the demo is about and can start it in one click', async ({ page }) => {
+  await page.evaluate(() => localStorage.removeItem('continuity.introSeen'))
+  await page.reload()
+  const intro = page.getByRole('dialog')
+  await expect(intro.getByText('What happened')).toBeVisible()
+  await expect(intro.getByText(/Choice Financial Group/)).toBeVisible()
+  await expect(intro.getByText('What Continuity does')).toBeVisible()
+  await intro.getByRole('button', { name: 'Start the guided demo' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Guided demo' }).getByText('Partner bank outage')).toBeVisible()
+  // Dismissed for good: a reload doesn't show it again.
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Guided demo' })).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })

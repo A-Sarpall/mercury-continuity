@@ -18,14 +18,14 @@ export default function TaskRow({ task, now, names, showOrg }: { task: Task; now
   const canComplete = !done && !task.decisionBacked && (isOps ? task.owner === 'mercury' : task.owner === 'customer' && (task.ownerRole !== 'admin' || me.data?.role === 'admin'))
 
   return (
-    <div className={clsx('flex gap-3 border-b border-line px-4 py-3 last:border-0', done && 'bg-sidebar/60')}>
-      <span className={clsx('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border', task.status === 'done' ? 'border-ok bg-ok text-white' : task.status === 'not_applicable' ? 'border-line-strong bg-muted-soft text-ink-4' : 'border-line-strong')}>
+    <div className={clsx('flex gap-3 border-b border-line px-3 py-3.5 last:border-0')}>
+      <span className={clsx('mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full border', task.status === 'done' ? 'border-accent bg-accent text-white' : task.status === 'not_applicable' ? 'border-line-strong bg-fill text-ink-4' : overdue ? 'border-bad' : 'border-ink-5')}>
         {task.status === 'done' && <IconCheck size={12} />}
         {task.status === 'not_applicable' && <span className="h-px w-2 bg-current" />}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className={clsx('text-sm font-medium', done ? 'text-ink-3 line-through decoration-ink-5' : 'text-ink')}>{task.title}</span>
+          <span className={clsx('text-base', done ? 'text-ink-4' : 'text-ink')}>{task.title}</span>
           {task.owner === 'mercury' ? <Chip tone="accent">Mercury</Chip> : <Chip>{task.ownerRole === 'admin' ? 'Admin' : 'You'}</Chip>}
           {!done && task.priority === 1 && <Chip tone="bad">Urgent</Chip>}
           {showOrg && task.orgName && <span className="text-xs text-ink-4">{task.orgName}</span>}
@@ -35,13 +35,13 @@ export default function TaskRow({ task, now, names, showOrg }: { task: Task; now
           {task.dueAt && <span className={clsx(overdue && 'font-medium text-bad')}>{done ? 'Was due' : overdue ? 'Overdue since' : 'Due'} {dateTime(task.dueAt)} ET</span>}
           {task.status === 'not_applicable' && <span>No longer needed as of {dateTime(task.completedAt)} ET</span>}
           {task.status === 'done' && <span>Done {dateTime(task.completedAt)} ET by {task.completedBy === 'system' ? 'Continuity (condition met)' : names?.[task.completedBy ?? ''] ?? task.completedBy}</span>}
-          {task.transactionId && !isOps && <Link className="text-accent" to={`/transactions/${task.transactionId}`}>View payment</Link>}
-          {task.duplicateCaseId && !isOps && !done && <Link className="text-accent" to="/duplicates">Review match</Link>}
+          {task.transactionId && !isOps && <Link className="text-accent hover:text-accent-hover" to={`/transactions/${task.transactionId}`}>View payment</Link>}
+          {task.duplicateCaseId && !isOps && !done && <Link className="text-accent hover:text-accent-hover" to="/duplicates">Review match</Link>}
         </div>
         {(c.error || oc.error) && <div className="mt-2"><ErrorNote error={c.error ?? oc.error} /></div>}
       </div>
       {canComplete && (
-        <Button size="sm" disabled={c.isLoading || oc.isLoading} onClick={() => (isOps ? opsComplete({ id: task.id }) : complete({ id: task.id }))}>
+        <Button size="sm" variant="secondary" className="shrink-0 self-start" disabled={c.isLoading || oc.isLoading} onClick={() => (isOps ? opsComplete({ id: task.id }) : complete({ id: task.id }))}>
           Mark done
         </Button>
       )}

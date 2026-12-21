@@ -1,10 +1,11 @@
-// Minimal stroke icon set (24px grid, 1.6 stroke). Inline SVG, no icon font, no emoji.
+// One stroke icon set: 24px grid, 1.5 stroke, round caps. Inline SVG, no icon font, no emoji.
+// Drawn for Continuity in the style of common open icon sets; sized 14-16px in text, 18px in the nav.
 import type { SVGProps } from 'react'
 
 type P = SVGProps<SVGSVGElement> & { size?: number }
 const base = ({ size = 16, ...rest }: P) => ({
   width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
-  strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true, ...rest,
+  strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true, ...rest,
 })
 
 export const IconHome = (p: P) => <svg {...base(p)}><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z" /></svg>
@@ -28,3 +29,15 @@ export const IconInfo = (p: P) => <svg {...base(p)}><circle cx="12" cy="12" r="9
 export const IconFlask = (p: P) => <svg {...base(p)}><path d="M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 0 0 5.9 21h12.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3" /><path d="M7 15h10" /></svg>
 export const IconArrowIn = (p: P) => <svg {...base(p)}><path d="M17 7 7 17M7 9v8h8" /></svg>
 export const IconArrowOut = (p: P) => <svg {...base(p)}><path d="M7 17 17 7M9 7h8v8" /></svg>
+export const IconCheckCircle = (p: P) => <svg {...base(p)}><circle cx="12" cy="12" r="9" /><path d="m8.5 12.2 2.4 2.4 4.6-4.9" /></svg>
+export const IconChevronLeft = (p: P) => <svg {...base(p)}><path d="m15 6-6 6 6 6" /></svg>
+export const IconChevronDown = (p: P) => <svg {...base(p)}><path d="m6 9 6 6 6-6" /></svg>
+export const IconChevronUp = (p: P) => <svg {...base(p)}><path d="m6 15 6-6 6 6" /></svg>
+export const IconMenu = (p: P) => <svg {...base(p)}><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+export const IconClock = (p: P) => <svg {...base(p)}><circle cx="12" cy="12" r="9" /><path d="M12 7.5V12l3 2" /></svg>
+export const IconCompass = (p: P) => <svg {...base(p)}><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></svg>
+export const IconVideo = (p: P) => <svg {...base(p)}><rect x="3" y="6" width="13" height="12" rx="2" /><path d="m16 10.5 5-3v9l-5-3" /></svg>
+export const IconCode = (p: P) => <svg {...base(p)}><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" /></svg>
+export const IconArrowRight = (p: P) => <svg {...base(p)}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+export const IconShield = (p: P) => <svg {...base(p)}><path d="M12 3.5 5 6.3v5.2c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6.3z" /></svg>
+export const IconBank = (p: P) => <svg {...base(p)}><path d="M3.5 9.5 12 4.5l8.5 5M5 10v7M9.7 10v7M14.3 10v7M19 10v7M3.5 19.5h17" /></svg>

@@ -7,7 +7,7 @@ services:
     runtime: image
     plan: free
     image:
-      url: ghcr.io/OWNER/continuity-api:latest # replace OWNER before applying
+      url: ghcr.io/a-sarpall/continuity-api:latest # owner lowercased: image names must be lowercase
     healthCheckPath: /api/health
     envVars:
       - key: CONTINUITY_PUBLIC_DEMO

@@ -237,3 +237,7 @@ It checks, on the live site:
 
 Also checked by hand: health reports `publicDemo: true`; CORS allows only the Vercel origin; a
 rate-limited visitor sees the introduction, a "busy" message and a retry button.
+
+Cold start, measured on 2027-01-01 after 17 minutes without traffic (one sample): the introduction
+was readable after 0.9 s, served from Vercel while the API slept, and the app was usable after
+15 s. A warm health check took 0.5 s.

@@ -23,7 +23,7 @@ order the evidence suggests.
 | Events API reconciliation polling | Needs a real event source; ingest is already idempotent, so it is a scheduler plus a cursor |
 | Notifications | A delivery channel for state that is already computed |
 | Audit of read access by ops | Writes are audited; reads are not |
-| Deployment | Prepared, not performed: per-visitor isolation, rate limits, Dockerfile, Render/Vercel/CI config ([DEPLOYMENT.md](DEPLOYMENT.md)). Awaiting the owner's review |
+| Deployment | Live on free tiers (Vercel, Render, Neon) with per-visitor isolation and rate limits ([DEPLOYMENT.md](DEPLOYMENT.md)). A paid always-on instance would remove the cold start |
 
 ## Next (in order)
 

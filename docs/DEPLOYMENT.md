@@ -1,8 +1,16 @@
-# Deployment plan (prepared, not deployed)
+# Deployment
 
-**Status: nothing is hosted.** This document and the configuration files are ready for review.
-Nothing will be published, deployed, or pushed until the owner reviews the plan and the application
-and approves it ([CLAUDE.md](../CLAUDE.md)).
+**Status: live, on free tiers only** (deployed 2027-01-01 with the owner's approval).
+
+| Piece | Where |
+|---|---|
+| Frontend | https://mercury-continuity.vercel.app (Vercel Hobby) |
+| API | https://continuity-api-fbru.onrender.com/api/health (Render free web service, Virginia) |
+| Database | Neon free plan, Postgres 18, AWS us-east-1 (direct, unpooled connection) |
+| Image | `ghcr.io/a-sarpall/continuity-api`, built and smoke-tested by `.github/workflows/image.yml` |
+
+No Mercury credentials exist in any hosted environment; the API refuses to start in public mode if
+`MERCURY_SANDBOX_TOKEN` is set.
 
 Goal: a recruiter opens one URL and is inside the product within seconds. There is no login, no
 credentials and no payment information, and nothing one visitor does can affect another.
@@ -125,12 +133,13 @@ row per live world.
 
 | Bucket | Burst | Sustained |
 |---|---|---|
-| Reads | 240 | 4/s |
+| Reads | 480 | 8/s |
 | Writes | 60 | 1/s |
-| New worlds, per client | 5 | 1 per 2 min |
+| New worlds, per client | 20 | 1 per 30 s |
 | New worlds, **all clients** | 60 | 2/min |
 
-Clients are keyed by the first `X-Forwarded-For` address. That header can be spoofed, so per-client
+Clients are keyed by the first `X-Forwarded-For` address. Per-client limits are generous because
+visitors from one office share an address. That header can be spoofed, so per-client
 limits are about fairness, not security. The global world bucket, the world cap and the per-world
 size caps are the real backstops: even a determined abuser can only churn other visitors' idle
 worlds, not grow the database or reach real data. Responses are 429 with `Retry-After`. The tests
@@ -175,17 +184,18 @@ set. **The hosted demo never contains imported sandbox data or the token.**
   through the same `ingest` function.
 - Server-side, the `public` schema holds only the registry. There is no shared world to tamper with.
 
-## Steps to deploy (for the owner, after approval)
+## Steps to deploy (as done)
 
-Each step needs the owner's accounts and approval; none has been done.
-
-1. **Approve the repository and visibility.** Push to GitHub. CI runs on push (`.github/workflows/ci.yml`).
-2. **Build the image.** Actions → "API image" → Run workflow. Make the GHCR package public, or give
-   Render a registry credential.
-3. **Neon.** Create a free project in a US region and copy the connection string.
-4. **Render.** New → Blueprint, pointing at `render.yaml` after replacing `OWNER`. Or create a web
-   service from the image by hand with the variables above. Then check that
-   `https://<service>.onrender.com/api/health` returns `"publicDemo": true`.
+1. **Repository.** Pushed to GitHub. CI runs on push (`.github/workflows/ci.yml`).
+2. **Build the image.** Actions → "API image" → Run workflow. It pushes to GHCR, then runs the image
+   against a throwaway Postgres and checks health and world isolation. The package is public, so
+   Render pulls it without a credential.
+3. **Neon.** A free project in a US region; `neon init` wrote the connection strings to the
+   git-ignored `.env.local`.
+4. **Render.** A web service from the image (created through Render's API with the variables above;
+   `render.yaml` describes the same service). Check that
+   `https://<service>.onrender.com/api/health` returns `"publicDemo": true`. To ship a new image,
+   run the image workflow, then trigger a deploy of the service.
 5. **Vercel.** Import the repo with root directory `web`, set the two `VITE_` variables, and deploy.
    Then put the Vercel URL into Render's `CONTINUITY_ALLOWED_ORIGINS`.
 6. **Smoke test.**
@@ -207,5 +217,23 @@ frontend was served from a different origin. The following were checked:
 - expired-world recovery
 - `Cache-Control: no-store`
 
-The backend suite includes `WorldSpec`. The Docker image, Render, Neon and Vercel themselves are
-**not verified**; they need the owner's accounts.
+The backend suite includes `WorldSpec`.
+
+## Verified on the hosted demo
+
+`web/e2e/hosted.spec.ts` runs against the deployment:
+
+```bash
+cd web && HOSTED_URL=https://mercury-continuity.vercel.app \
+  HOSTED_API=https://continuity-api-fbru.onrender.com/api npx playwright test
+```
+
+It checks, on the live site:
+- a first-time visitor completes the whole guided demo (all eight steps, the pre-send warning, the
+  duplicate confirmation, the ops cancellation), and the server counts one prevented double payment
+- two visitors get separate worlds, and reset affects only your own
+- an expired world is replaced without the visitor noticing
+- the phone layout has no sideways scrolling and navigation opens in a drawer
+
+Also checked by hand: health reports `publicDemo: true`; CORS allows only the Vercel origin; a
+rate-limited visitor sees the introduction, a "busy" message and a retry button.

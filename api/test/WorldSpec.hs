@@ -105,5 +105,5 @@ spec = around (\k -> withDb (\pool -> runDb pool clean >> k pool)) $ do
       (fst <$> (call m =<< req port "GET" "/api/customer/overview" (Just w))) `shouldReturn` 410
     it "rate-limits world creation per client" $ \pool -> withApi pool $ \port -> do
       m <- H.newManager H.defaultManagerSettings
-      codes <- mapM (const (fst <$> (call m =<< req port "POST" "/api/worlds" Nothing))) [1 .. 7 :: Int]
-      codes `shouldBe` replicate 5 200 <> [429, 429]
+      codes <- mapM (const (fst <$> (call m =<< req port "POST" "/api/worlds" Nothing))) [1 .. 22 :: Int]
+      codes `shouldBe` replicate 20 200 <> [429, 429]

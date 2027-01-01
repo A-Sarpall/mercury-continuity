@@ -5,6 +5,9 @@
 > Continuity is an independent prototype built for Mercury. It is not affiliated with or endorsed by
 > Mercury. Every company, person and payment in it is synthetic, and no real money moves.
 
+**Live demo: https://mercury-continuity.vercel.app** (free hosting: the first visit after a quiet
+spell can take up to a minute while the server wakes; the introduction is readable meanwhile).
+
 <p>
   <img src="docs/screenshots/warning-queued.png" alt="Pre-send review: a new ACH payment to Kestrel Machining Co. compared side by side with the original wire still queued at the partner bank, with the reasons they match and the amount at risk" width="100%">
 </p>
@@ -48,7 +51,7 @@ An internal operations interface lets incident staff:
 - stop the original of a customer-confirmed duplicate pair (never the replacement)
 - inspect the webhook inbox and audit log
 
-**Try it:** the live demo (link coming with deployment) opens with a one-screen introduction and a
+**Try it: https://mercury-continuity.vercel.app**. It opens with a one-screen introduction and a
 90-second guided demo. Each visitor gets a private copy of the simulation.
 
 <table>
@@ -153,6 +156,7 @@ The script is in [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Optional configuration i
 | `cd api && cabal test` (hspec) | 98 examples | Money, state machine, impact, duplicates, recovery rules, event ingestion, the 8-step scenario, authorization, sandbox adapter, public-demo worlds |
 | `cd web && npm test` (vitest) | 3 | Money parsing |
 | `cd web && npx playwright test` | 8 end-to-end | Disclosure on every page, a customer decision and an ops cancellation agreeing across both interfaces, all eight steps, reset, a bookkeeper denied a decision, the pre-send warning, the guided demo, the first-visit intro |
+| `cd web && HOSTED_URL=… npx playwright test` | 4 against the live demo | Full guided demo, visitor isolation and reset, expired worlds, phone layout |
 
 CI runs the backend and frontend suites on every push.
 

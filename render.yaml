@@ -1,11 +1,12 @@
 # Render Blueprint for the Continuity API (free web service).
-# NOT applied: deployment requires the owner's review and approval (docs/DEPLOYMENT.md).
+# Describes the live service (created through Render's API; see docs/DEPLOYMENT.md).
 # The image is built by .github/workflows/image.yml; Render only pulls and runs it.
 services:
   - type: web
     name: continuity-api
     runtime: image
     plan: free
+    region: virginia
     image:
       url: ghcr.io/a-sarpall/continuity-api:latest # owner lowercased: image names must be lowercase
     healthCheckPath: /api/health

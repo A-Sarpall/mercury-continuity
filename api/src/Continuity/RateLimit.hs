@@ -23,9 +23,10 @@ data Bucket = Bucket {capacity :: Double, perSecond :: Double}
 
 -- | Reads: bursts of a guided step (several queries refetch at once).
 reads', writes, worldsPerClient, worldsGlobal :: Bucket
-reads' = Bucket 240 4
+-- Per-client limits are generous because visitors from one office share an address.
+reads' = Bucket 480 8
 writes = Bucket 60 1
-worldsPerClient = Bucket 5 (1 / 120) -- 5 at once, then one every 2 minutes
+worldsPerClient = Bucket 20 (1 / 30) -- 20 at once, then one every 30 seconds
 worldsGlobal = Bucket 60 (1 / 30) -- across all clients: 60 at once, then 2 a minute
 
 data Kind = Read | Write | World | WorldAll

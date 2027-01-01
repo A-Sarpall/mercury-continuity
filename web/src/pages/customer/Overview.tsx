@@ -129,7 +129,7 @@ function FiveQuestions({ d, tasks }: { d: OverviewT; tasks: Task[] }) {
       q: 'Which of my payments are affected?',
       a: d.impact.transactions === 0 ? 'None.' : (
         <>
-          {d.impact.transactions} payments: {[b.cancelled.count && `${b.cancelled.count} canceled`, b.delayed.count && `${b.delayed.count} delayed`, b.at_risk.count && `${b.at_risk.count} at risk`, b.completed_late.count && `${b.completed_late.count} completed late`].filter(Boolean).join(', ')}.
+          {d.impact.transactions} payment{d.impact.transactions === 1 ? '' : 's'}: {[b.cancelled.count && `${b.cancelled.count} canceled`, b.delayed.count && `${b.delayed.count} delayed`, b.at_risk.count && `${b.at_risk.count} at risk`, b.completed_late.count && `${b.completed_late.count} completed late`].filter(Boolean).join(', ')}.
         </>
       ),
       to: '/transactions?impact=any',
@@ -137,13 +137,17 @@ function FiveQuestions({ d, tasks }: { d: OverviewT; tasks: Task[] }) {
     {
       q: 'How much money is affected?',
       a: d.impact.amountCents === 0 ? 'None.' : (
-        <span className="inline-flex flex-wrap items-baseline gap-x-2">
-          <span className="tabular text-ink">{money(d.impact.amountCents)}</span>
-          {d.impact.estimatedCents === 0 ? <Certainty value="confirmed" /> : (
-            <>
-              <span className="text-ink-3">{money(d.impact.confirmedCents)} <Certainty value="confirmed" /></span>
-              <span className="text-ink-3">{money(d.impact.estimatedCents)} <Certainty value="estimated" /></span>
-            </>
+        <span className="flex flex-col gap-0.5">
+          <span className="inline-flex items-baseline gap-x-2">
+            <span className="tabular text-ink">{money(d.impact.amountCents)}</span>
+            {d.impact.estimatedCents === 0 && <Certainty value="confirmed" />}
+            {d.impact.confirmedCents === 0 && <Certainty value="estimated" />}
+          </span>
+          {d.impact.estimatedCents > 0 && d.impact.confirmedCents > 0 && (
+            <span className="inline-flex flex-wrap items-baseline gap-x-3 text-xs text-ink-3">
+              <span className="tabular">{money(d.impact.confirmedCents)} <Certainty value="confirmed" /></span>
+              <span className="tabular">{money(d.impact.estimatedCents)} <Certainty value="estimated" /></span>
+            </span>
           )}
         </span>
       ),
@@ -151,7 +155,7 @@ function FiveQuestions({ d, tasks }: { d: OverviewT; tasks: Task[] }) {
     },
     {
       q: 'Which payments need me to act?',
-      a: open.length === 0 ? (mercury.length ? `Nothing for you. Mercury is handling ${mercury.length} step${mercury.length > 1 ? 's' : ''}.` : d.impact.transactions > 0 && d.recovery.open > 0 ? 'Nothing. Delayed payments will complete on their own.' : 'Nothing.') : `${open.length} step${open.length > 1 ? 's' : ''}: ${open[0].title.replace(/\.$/, '')}${open.length > 1 ? `, and ${open.length - 1} more` : ''}.`,
+      a: open.length === 0 ? (mercury.length ? `Nothing for you. Mercury is handling ${mercury.length} step${mercury.length > 1 ? 's' : ''}.` : d.impact.transactions > 0 ? 'Nothing right now. This updates as the incident develops.' : 'Nothing.') : `${open.length} step${open.length > 1 ? 's' : ''}: ${open[0].title.replace(/(?<!\b(?:Co|Inc|Ltd|Corp))\.$/, '')}${open.length > 1 ? `, and ${open.length - 1} more` : ''}.`,
       to: '/recovery',
     },
     {
@@ -161,7 +165,7 @@ function FiveQuestions({ d, tasks }: { d: OverviewT; tasks: Task[] }) {
     },
     {
       q: 'What do I need to do to fully recover?',
-      a: d.recovery.total === 0 ? 'Nothing. You were not affected.' : d.recovery.open === 0 ? 'You are fully recovered.' : `${d.recovery.done} of ${d.recovery.total} recovery steps done.`,
+      a: d.recovery.total === 0 ? (d.impact.transactions > 0 ? 'Nothing yet. Steps will appear here if a payment needs action.' : 'Nothing. You were not affected.') : d.recovery.open === 0 ? 'You are fully recovered.' : `${d.recovery.done} of ${d.recovery.total} recovery steps done.`,
       to: '/recovery',
     },
   ]

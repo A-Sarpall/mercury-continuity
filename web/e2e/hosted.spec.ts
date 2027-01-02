@@ -35,7 +35,8 @@ test('a first-time visitor completes the guided demo, and the double payment is 
   await intro.getByRole('button', { name: 'Start the guided demo' }).click()
 
   const guide = page.getByRole('region', { name: 'Guided demo' })
-  const at = (n: number) => expect(page.getByRole('button', { name: new RegExp(`Simulation ${n}/8`) })).toBeVisible()
+  // Steps take a few seconds on the free-tier server (up to ~8 s measured), so wait generously.
+  const at = (n: number) => expect(page.getByRole('button', { name: new RegExp(`Simulation ${n}/8`) })).toBeVisible({ timeout: 20_000 })
   let step = 1
   await at(step)
   // Advance one scenario step through the guide, and wait until the server has applied it.

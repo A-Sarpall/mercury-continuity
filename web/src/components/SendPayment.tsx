@@ -180,9 +180,9 @@ function DuplicateReview({ warnings, draft, busy, error, onBack, onClose, onSend
       {/* Side by side */}
       <div className="mt-5 overflow-hidden rounded-[var(--radius-card)] border border-line">
         <div className="grid grid-cols-[76px_minmax(0,1fr)_minmax(0,1fr)] text-xs sm:grid-cols-[120px_minmax(0,1fr)_minmax(0,1fr)] sm:text-sm">
-          <div className="border-b border-line bg-sidebar" />
-          <div className="border-b border-l border-line bg-sidebar px-3 py-2 text-xs text-ink-4">Original payment</div>
-          <div className="border-b border-l border-line bg-sidebar px-3 py-2 text-xs text-ink-4">This payment</div>
+          <div className="border-b border-line bg-tint" />
+          <div className="border-b border-l border-line bg-tint px-3 py-2 text-xs text-ink-4">Original payment</div>
+          <div className="border-b border-l border-line bg-tint px-3 py-2 text-xs text-ink-4">This payment</div>
           <Row label="Status">
             {conditional ? <Chip tone="bad">Canceled</Chip> : ex.status === 'pending' ? <Chip tone="warn" dot>Queued</Chip> : <Chip>{statusLabel[ex.status]}</Chip>}
             <Chip tone="accent">Not sent yet</Chip>
@@ -232,7 +232,7 @@ function DuplicateReview({ warnings, draft, busy, error, onBack, onClose, onSend
             ))}
           </ul>
         </div>
-        <div className="self-start rounded-[var(--radius-card)] bg-sidebar p-3.5">
+        <div className="self-start rounded-[var(--radius-card)] bg-tint p-3.5">
           <div className="text-xs text-ink-4">{conditional ? 'At risk only if re-requested' : 'At risk if both complete'}</div>
           <Money cents={amountAtRisk} className="mt-0.5 block text-xl text-ink" />
           <div className="mt-1 text-xs text-ink-4">

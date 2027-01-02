@@ -39,7 +39,7 @@ export default function DuplicateCard({ c, focusId, readOnly }: { c: DuplicateCa
 
       <div className="mx-5 grid overflow-hidden rounded-[var(--radius-control)] border border-line md:grid-cols-2">
         {c.transactions.map((t, i) => (
-          <Link key={t.id} to={`/transactions/${t.id}`} className={clsx('block px-4 py-3 transition-colors hover:bg-sidebar', i === 0 && 'border-b border-line md:border-r md:border-b-0', focusId === t.id && 'bg-accent-soft/50')}>
+          <Link key={t.id} to={`/transactions/${t.id}`} className={clsx('block px-4 py-3 transition-colors hover:bg-tint', i === 0 && 'border-b border-line md:border-r md:border-b-0', focusId === t.id && 'bg-accent-soft/50')}>
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-ink-4">{i === 0 ? 'Original' : 'Second payment'} · {t.railLabel}</span>
               <StatusChip status={t.status} />

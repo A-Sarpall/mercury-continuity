@@ -88,7 +88,7 @@ export default function Intro({ onClose }: { onClose: () => void }) {
       }
     >
       <IntroContent />
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[var(--radius-card)] bg-sidebar px-4 py-3 text-sm text-ink-3">
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[var(--radius-card)] bg-tint px-4 py-3 text-sm text-ink-3">
         <span>The guided demo takes about 90 seconds: eight steps, as Halcyon Robotics’ CFO and then Mercury operations.</span>
         <Walkthrough />
       </div>

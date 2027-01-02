@@ -15,6 +15,9 @@ taken and computed styles were read from the DOM. Pages inspected:
 | Yes | Home, Transactions (table, summary strip, filters, onboarding tooltip), a transaction's detail panel, Tasks, Payments (tabs + table), Wire Drawdowns, an account page (Ops / Payroll), the send-money flow (recipient step and its stepper), the mobile Transactions page |
 | Not inspected | Charts beyond the home balance chart, dropdown menus' contents, notifications panel, empty and loading states, account settings, hover states (not captured in static screenshots) |
 
+On 2027-01-01 the demo was opened again to measure its frame (demo banner, top bar, sidebar, filter
+controls, table headers) from computed styles, and the frame below was rebuilt to match.
+
 The reference screenshots stay out of this repository because they are Mercury's work. Facts below
 come from those observations or from computed styles, not from Mercury's source code. Mercury's
 fonts (Arcadia) and logo are not used.
@@ -22,8 +25,16 @@ fonts (Arcadia) and logo are not used.
 ## 2. Mercury's conventions (observed)
 
 **Layout**
-- White working surface. The sidebar is about 220px, very lightly tinted, and separated by a hairline.
-- Top bar: search on the left; "Move money", settings, notifications and avatar on the right.
+- A dark demo banner across the top (56px, `#363644`, white text) holds the demo's own controls:
+  "Viewing as Admin" as a translucent pill (`rgba(180,183,200,0.12)`) and an indigo call to action.
+  The product itself sits below it, untouched by demo machinery.
+- White working surface. The sidebar is 220px, `#fbfcfd`, separated by a `rgba(112,115,147,0.1)`
+  hairline. Nav items are 30px high, 15px text in `#535461`, radius 8; the active item is tinted
+  `rgba(112,115,147,0.1)` and its text turns `#1e1e2a`.
+- Top bar (48px, no border): "Search for anything" on the left; "Move money", settings,
+  notifications and avatar on the right, all as borderless 32px pills.
+- Filter controls are 32px boxes with radius 8, a `rgba(112,115,147,0.16)` border and a `#fbfcfd`
+  fill. Table headers are 12px `#70707d`.
 - Content is centred with generous side margins. Pages open with a large, light heading.
 
 **Typography**
@@ -87,9 +98,10 @@ Before screenshots: `docs/screenshots/before-*.png`.
 | Amounts | Plain text, bold in tables | Cents reduced and raised; strikethrough for failed | `Money` raises the cents (the full figure is kept for screen readers); canceled amounts struck through |
 | Buttons | Outlined white secondaries | Tinted fill secondaries | `secondary` = tinted fill; `outline` kept for filters and destructive choices |
 | Navigation | Flat list; active item a white box with a ring | Grouped sections, tinted active row, org at top | Org block at top, grouped sections ("Payment disruptions", "Systems"), tinted active row, count badges |
-| Persona switch | A native `<select>` in the header | Avatar menu top right | An avatar menu with grouped personas and an explanation |
+| Persona switch | A native `<select>` in the header | "Viewing as Admin" in the demo banner | "Viewing as Priya Raman" in the demo banner, a menu of grouped personas with an explanation |
 | Demo controls | A large indigo guide banner above every page; the indigo "Simulation" button was the loudest control | Floating, collapsible panel bottom-right | Floating guide card with 8-segment progress, collapsible to a pill; Simulation is a neutral secondary button; a slide-over panel |
-| Disclosure | A dark full-width bar | A dark full-width banner | A light 28px strip with the required text; it is still on every page |
+| Disclosure | A dark full-width bar | A dark full-width demo banner | A dark demo banner carrying the required text and every demo control (clock, Simulation, persona, Guided demo); "Not affiliated…" at the foot of the sidebar |
+| Top bar | Simulated clock and demo controls | Search, Move money, avatar | Search (jumps to matching transactions, or customers for ops), Move money (opens Send payment), avatar |
 | Pre-send warning | An inline red box inside the form | (Not observed) | A dedicated review step: side-by-side comparison, reasons, amount at risk, and each choice with its consequence (§5) |
 | Transaction detail | A heading plus a status-history list | Large amount, tracking line | Large amount with raised cents, a tracking timeline, and a details card |
 | Mobile | Table scrolled sideways; amounts off-screen | Hamburger; list rows | Navigation drawer; a two-line transaction list with amounts always visible; the guide starts collapsed |
@@ -105,6 +117,7 @@ Before screenshots: `docs/screenshots/before-*.png`.
 | Accent | `accent` `#5266eb` (the only saturated colour used for actions) |
 | Money | `money-in` `#036e43`. Money out uses the ink colour with a minus sign |
 | Status | Pairs for ok, warn, bad and info. Text colours pass WCAG AA on white and on their tint |
+| Frame | `sidebar` `#fbfcfd`, `tint` `#f8f8fa` (tinted blocks and hovers), `hairline` (control borders), `banner` `#363644` |
 | Type scale | 12 / 13 / 14 / 15 / 16 / 18 / 22 / 28 / 34px. Weights 400 / 500 / 560 |
 | Radii | Chips 6, controls 8, cards 12, panels and dialogs 16, buttons full |
 | Shadows | `raised` (hairline plus 3px) and `pop` (the floating-panel shadow, used for dialogs, menus, the slide-over and the guide) |
@@ -116,7 +129,8 @@ Before screenshots: `docs/screenshots/before-*.png`.
 - `Chip`, `StatusChip`, `ImpactChip`, `IncidentStatus`, `Certainty` (confirmed: a check; estimated:
   a dashed ring).
 - `Notice` (white surface, toned icon), `Money`.
-- `Button` (primary / secondary / outline / ghost / danger at 28, 32 and 40px), `Field`, `Tip`
+- `Button` (primary / secondary / outline / ghost / danger at 28, 32 and 40px), `Field` (label
+  linked to its control by id, hint linked by `aria-describedby`), `Tip`
   (tooltip), `Avatar` (stable tint per name), `Tabs`.
 - `Dialog` (with a sticky footer on small screens), `Menu` / `MenuItem` (dropdown), `SlideOver`.
 - `StatRow` / `Stat` (an unboxed figure strip), `Empty`, `ErrorNote`, `Loading`.
@@ -175,8 +189,11 @@ This is the screen the product exists for. Before anything is sent, the dialog b
   Figures are narrower, and the "a" and "y" differ.
 - **Send flow.** Mercury's send flow is a full-page stepper; Continuity's is a dialog, because the
   prototype's point is the review step, not the form.
-- **Not reproduced.** Search, notifications, bookmarks, the balance chart and the product switcher
-  (Banking / Payroll / Books). Each would be decoration without a function in this prototype.
+- **Not reproduced.** Notifications, settings, bookmarks, the balance chart and the product switcher
+  (Banking / Payroll / Books). Each would be decoration without a function in this prototype. Search
+  and Move money are reproduced because they do something here.
+- **Search** is a plain field that filters transactions (or customers); Mercury's opens a command
+  palette.
 - **Colours.** Status colours for warn and info are Continuity's own; Mercury's exact values for
   those weren't observed.
 - **Mercury's mark.** Mercury's mark appears next to its own transactions in its product. Continuity

@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Link } from 'react-router'
 import { useOpsCustomersQuery } from '../../app/api'
 import { usePersona } from '../../app/store'
@@ -12,7 +13,8 @@ import { titleCase } from '../../lib/format'
 export default function Customers() {
   const persona = usePersona()
   const q = useOpsCustomersQuery(persona)
-  const [search, setSearch] = useState('')
+  const [params] = useSearchParams()
+  const [search, setSearch] = useState(params.get('q') ?? '')
   const [status, setStatus] = useState('')
   return (
     <>
@@ -34,7 +36,7 @@ export default function Customers() {
                 <thead><tr className="border-b border-line"><th className={th}>Business</th><th className={th}>Partner banks</th><th className={clsx(th, 'text-right')}>Affected payments</th><th className={clsx(th, 'text-right')}>Value</th><th className={clsx(th, 'text-right')}>Duplicates</th><th className={clsx(th, 'text-right')}>Steps</th><th className={clsx(th, 'pl-6')}>Status</th></tr></thead>
                 <tbody>
                   {rows.filter((r) => (!status || r.status === status) && r.name.toLowerCase().includes(search.toLowerCase())).map((c) => (
-                    <tr key={c.id} className={clsx(tr, 'transition-colors hover:bg-sidebar')}>
+                    <tr key={c.id} className={clsx(tr, 'transition-colors hover:bg-tint')}>
                       <td className={td}><Link to={`/ops/customers/${c.id}`} className="text-base text-ink hover:text-accent">{c.name}</Link><div className="text-xs text-ink-4">{c.industry}</div></td>
                       <td className={clsx(td, 'text-ink-3')}>{c.partnerBanks.join(', ')}</td>
                       <td className={clsx(td, 'tabular text-right')}>{c.impact.transactions}</td>

@@ -38,7 +38,7 @@ export default function Dashboard() {
                       <thead><tr className="border-b border-line"><th className={th}>Business</th><th className={clsx(th, 'text-right')}>Affected</th><th className={clsx(th, 'text-right')}>Duplicates</th><th className={clsx(th, 'text-right')}>Open steps</th><th className={clsx(th, 'pl-6')}>Status</th></tr></thead>
                       <tbody>
                         {attention.map((c) => (
-                          <tr key={c.id} className={clsx(tr, 'transition-colors hover:bg-sidebar')}>
+                          <tr key={c.id} className={clsx(tr, 'transition-colors hover:bg-tint')}>
                             <td className={td}><Link to={`/ops/customers/${c.id}`} className="text-base text-ink hover:text-accent">{c.name}</Link><div className="text-xs text-ink-4">{c.industry}</div></td>
                             <td className={clsx(td, 'text-right whitespace-nowrap')}><span className="tabular text-ink-4">{c.impact.transactions} · </span><Money cents={c.impact.amountCents} className="text-ink" /></td>
                             <td className={clsx(td, 'tabular text-right', c.openDuplicates ? 'text-bad' : 'text-ink-4')}>{c.openDuplicates}</td>
@@ -69,7 +69,7 @@ export default function Dashboard() {
               <div className="space-y-6">
                 <Panel title="Incidents" card flush actions={<Link to="/ops/incidents" className="text-sm text-accent hover:text-accent-hover">Manage</Link>}>
                   {(inc.data ?? []).map(({ incident, businesses, impact }) => (
-                    <Link key={incident.id} to="/ops/incidents" className="block border-b border-line px-4 py-3 transition-colors last:border-0 hover:bg-sidebar">
+                    <Link key={incident.id} to="/ops/incidents" className="block border-b border-line px-4 py-3 transition-colors last:border-0 hover:bg-tint">
                       <div className="flex items-start justify-between gap-2"><span className="text-sm text-ink">{incident.title}</span><IncidentStatus status={incident.status} /></div>
                       <div className="mt-0.5 text-xs text-ink-4">{businesses} businesses · {money(impact.amountCents)} · updated {dateTime(incident.lastUpdateAt)} ET</div>
                     </Link>

@@ -142,7 +142,7 @@ scripts/db.sh start                         # project-local Postgres cluster in 
 No credentials are needed.
 - Choose **Start the guided demo** in the introduction, or open **Simulation** to run the eight
   scenario steps yourself.
-- The avatar menu switches personas: Priya, the admin at Halcyon Robotics, is the main one, alongside
+- **Viewing as …** in the dark banner switches personas: Priya, the admin at Halcyon Robotics, is the main one, alongside
   Mercury operations staff.
 - **Reset** restores the starting state.
 

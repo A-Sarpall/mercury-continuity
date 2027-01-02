@@ -64,7 +64,7 @@ function Checks({ options, value, onChange, name }: { options: { id: string; lab
     <fieldset className="flex flex-wrap gap-1.5">
       <legend className="sr-only">{name}</legend>
       {options.map((o) => (
-        <label key={o.id} className={clsx('inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm transition-colors', value.includes(o.id) ? 'border-accent bg-accent-soft text-accent' : 'border-line-strong text-ink-3 hover:bg-sidebar')}>
+        <label key={o.id} className={clsx('inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm transition-colors', value.includes(o.id) ? 'border-accent bg-accent-soft text-accent' : 'border-line-strong text-ink-3 hover:bg-tint')}>
           <input type="checkbox" className="sr-only" checked={value.includes(o.id)} onChange={() => onChange(toggle(value, o.id))} />
           {o.label}
         </label>
@@ -107,7 +107,7 @@ function CreateIncident({ onDone }: { onDone: () => void }) {
           </div>
           <Field label="First update (optional)"><input className={inputClass} value={f.firstUpdate} onChange={(e) => setF({ ...f, firstUpdate: e.target.value })} placeholder="We are investigating…" /></Field>
         </div>
-        <div className="rounded-[var(--radius-card)] bg-sidebar p-4">
+        <div className="rounded-[var(--radius-card)] bg-tint p-4">
           <div className="mb-2 text-sm text-ink">Impact preview</div>
           {p.data ? (
             <>

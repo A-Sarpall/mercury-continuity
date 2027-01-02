@@ -59,7 +59,7 @@ export default function Guide() {
         <button
           onClick={() => setCollapsed(false)}
           aria-label={`Show the guided demo, step ${done.length} of ${steps.length}`}
-          className="anim-rise fixed right-4 bottom-4 z-30 flex h-10 items-center gap-2.5 rounded-full bg-surface pr-4 pl-3 text-sm text-ink shadow-[var(--shadow-pop)] hover:bg-sidebar"
+          className="anim-rise fixed right-4 bottom-4 z-30 flex h-10 items-center gap-2.5 rounded-full bg-surface pr-4 pl-3 text-sm text-ink shadow-[var(--shadow-pop)] hover:bg-tint"
         >
           <IconCompass size={16} className="text-accent" />
           Guided demo

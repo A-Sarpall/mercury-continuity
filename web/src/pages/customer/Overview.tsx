@@ -29,7 +29,7 @@ export default function Overview() {
             <Link to="/recovery" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-fill px-3.5 text-base text-ink-2 hover:bg-fill-strong"><IconCheckList size={15} /> Recovery checklist</Link>
           </div>
           {d.org.dataSource === 'mercury_sandbox' && (
-            <div className="mb-6 rounded-[var(--radius-card)] border border-line bg-sidebar px-4 py-3 text-sm text-ink-2">
+            <div className="mb-6 rounded-[var(--radius-card)] border border-line bg-tint px-4 py-3 text-sm text-ink-2">
               <span className="text-ink">Imported from the Mercury sandbox.</span> These accounts and transactions were read
               (GET only) from Mercury's test environment and mapped into Continuity's model. They are not simulated, and they are not real
               money. Mercury's API doesn't say which partner bank holds an account, so incident impact isn't computed for this data.
@@ -65,7 +65,7 @@ export default function Overview() {
             <Stat label="Possible duplicates" value={d.duplicates.open} tone={d.duplicates.open > 0 ? 'bad' : undefined} hint={d.duplicates.open ? `${money(d.duplicates.openExposureCents)} at risk` : 'None open'} />
           </StatRow>
 
-          <div className="grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid gap-x-10 gap-y-10 xl:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0 space-y-10">
               <FiveQuestions d={d} tasks={rec.data?.tasks ?? []} />
               <Panel title="Recent transactions" flush actions={<Link to="/transactions" className="inline-flex items-center gap-0.5 text-sm text-accent hover:text-accent-hover">View all <IconChevron size={14} /></Link>}>
@@ -173,7 +173,7 @@ function FiveQuestions({ d, tasks }: { d: OverviewT; tasks: Task[] }) {
     <Panel title="Your incident summary" flush actions={<span className="text-xs text-ink-4">From your own payments</span>}>
       <dl>
         {rows.map((r) => (
-          <Link key={r.q} to={r.to} className="group grid grid-cols-1 gap-x-4 gap-y-0.5 border-b border-line px-3 py-3 transition-colors last:border-0 hover:bg-sidebar sm:grid-cols-[264px_minmax(0,1fr)_16px] sm:items-baseline">
+          <Link key={r.q} to={r.to} className="group grid grid-cols-1 gap-x-4 gap-y-0.5 border-b border-line px-3 py-3 transition-colors last:border-0 hover:bg-tint sm:grid-cols-[264px_minmax(0,1fr)_16px] sm:items-baseline">
             <dt className="text-sm text-ink-4">{r.q}</dt>
             <dd className="text-base text-ink">{r.a}</dd>
             <IconChevron size={14} className="hidden self-center text-ink-5 group-hover:text-ink-3 sm:block" />

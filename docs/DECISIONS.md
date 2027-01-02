@@ -123,6 +123,9 @@ demo ([DESIGN.md](DESIGN.md)) showed a white working surface, unboxed tables, ti
 raised cents, and onboarding as a collapsible floating panel. The redesign adopts those conventions
 with an open-source typeface (Geist). The guided demo moves into a floating card and the simulation
 controls into a slide-over, so the product, not the demo machinery, is what a visitor sees first.
+A second pass measured Mercury's frame: demo controls live in a dark banner above the product
+(as in Mercury's own public demo), so Continuity's disclosure, clock, Simulation and persona switch
+moved there, and the product top bar carries only search, Move money and the avatar.
 The pre-send warning became a dedicated review step that compares the two payments side by side,
 because that comparison is the decision the customer is making. No financial logic changed.
 

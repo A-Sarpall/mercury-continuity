@@ -33,7 +33,7 @@ test.beforeEach(async ({ page, request }) => {
 
 test('shows the prototype disclosure on every page', async ({ page }) => {
   await expect(page.getByText(/Independent prototype built for Mercury • Simulated data/)).toBeVisible()
-  await expect(page.getByText(/Not affiliated with or endorsed by Mercury/)).toBeVisible()
+  await expect(page.getByText(/Not affiliated with or endorsed by Mercury/).filter({ visible: true }).first()).toBeVisible()
   await nav(page, /^Transactions/).click()
   await expect(page.getByText(/Independent prototype built for Mercury/)).toBeVisible()
 })

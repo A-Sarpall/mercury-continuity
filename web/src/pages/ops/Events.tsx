@@ -33,7 +33,7 @@ export default function Events() {
                         <td className={td}><Chip tone={tone[e.outcome] ?? 'muted'}>{e.outcome.replace('_', ' ')}</Chip><div className="mt-0.5 max-w-[320px] text-2xs text-ink-4">{e.outcomeDetail}</div></td>
                       </tr>
                       {open === e.id && (
-                        <tr className="border-b border-line bg-sidebar">
+                        <tr className="border-b border-line bg-tint">
                           <td colSpan={6} className="px-3 py-2"><pre className="max-h-72 overflow-auto rounded-[var(--radius-control)] border border-line bg-surface p-3 font-mono text-2xs text-ink-2">{JSON.stringify(e.payload, null, 2)}</pre></td>
                         </tr>
                       )}

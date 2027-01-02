@@ -15,7 +15,10 @@
   /* Surfaces */
   --color-canvas: #ffffff;
   --color-surface: #ffffff;
-  --color-sidebar: #f8f8fa;
+  --color-sidebar: #fbfcfd;
+  --color-tint: #f8f8fa;          /* subtle tinted blocks and hovers */
+  --color-hairline: rgb(112 115 147 / 0.16); /* quiet control borders */
+  --color-banner: #363644;       /* the demo banner: demo controls live here, product chrome below */
   --color-fill: #f1f1f4;          /* secondary buttons, hovered rows, inactive tracks */
   --color-fill-strong: #e7e7ec;   /* their hover and pressed states */
   --color-line: #ebebef;          /* dividers and card borders */

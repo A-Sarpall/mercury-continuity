@@ -40,9 +40,10 @@ export default function WorldGate({ children }: { children: ReactNode }) {
 
   if (ready) return <>{children}</>
   return (
-    <div className="flex min-h-screen flex-col bg-sidebar">
-      <div className="border-b border-line px-3 py-1 text-center text-2xs text-ink-3">
+    <div className="flex min-h-screen flex-col bg-tint">
+      <div className="flex min-h-12 items-center bg-banner px-4 py-2 text-sm text-white sm:min-h-14 sm:px-5 sm:text-base">
         Independent prototype built for Mercury • Simulated data
+        <span className="hidden text-sm text-[#b4b7c8] md:inline">&nbsp;· Not affiliated with or endorsed by Mercury.</span>
       </div>
       <div className="flex flex-1 items-start justify-center p-4 pt-[8vh] sm:p-6 sm:pt-[10vh]">
         <div className="anim-rise w-full max-w-[640px] rounded-[var(--radius-panel)] bg-surface p-6 shadow-[var(--shadow-raised)] sm:p-8">

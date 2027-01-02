@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useEffect, useState, type ComponentType } from 'react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useMeQuery, useOpsDashboardQuery, useOverviewQuery, usePersonasQuery, useSimulationQuery } from '../app/api'
 import { landed, setGuideHidden, setPersona, toggleSim } from '../app/session'
@@ -10,10 +10,11 @@ import Guide from './Guide'
 import { guideFocus } from '../lib/guide'
 import {
   IconAlert, IconBuilding, IconCheckList, IconChevronDown, IconClock, IconCode, IconCompass, IconCopy, IconFlask, IconGauge,
-  IconHistory, IconHome, IconInbox, IconInfo, IconList, IconMenu, IconWebhook, IconX,
+  IconHistory, IconHome, IconInbox, IconInfo, IconList, IconMenu, IconSearch, IconTransfer, IconWebhook, IconX,
 } from './icons'
 import Intro from './Intro'
 import { useIntro } from '../lib/intro'
+import SendPayment from './SendPayment'
 import SimulationPanel from './SimulationPanel'
 import { Avatar, Menu, MenuItem, MenuLabel } from './ui'
 
@@ -33,6 +34,11 @@ export default function Shell() {
   const navigate = useNavigate()
   const location = useLocation()
   const [drawer, setDrawer] = useState(false)
+  const [query, setQuery] = useState('')
+  const [sending, setSending] = useState(false)
+  const scroller = useRef<HTMLDivElement>(null)
+  // The page scrolls inside the main column; start each page at the top.
+  useEffect(() => { scroller.current?.scrollTo(0, 0) }, [location.pathname])
   const intro = useIntro()
   // currentData, not data: during a persona switch, data still holds the previous persona.
   const current = me.currentData
@@ -89,18 +95,16 @@ export default function Shell() {
 
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center gap-2.5 px-4">
-        <Avatar name={isOps ? 'Banking Operations' : current?.orgName ?? ''} size={26} tone={isOps ? 'ink' : 'muted'} />
-        <div className="min-w-0 leading-tight">
-          <div className="truncate text-sm font-medium text-ink">{isOps ? 'Banking Operations' : current?.orgName ?? ' '}</div>
-          <div className="truncate text-2xs text-ink-4">{isOps ? 'Internal tools' : 'Business banking'}</div>
-        </div>
+      <div className="flex h-14 shrink-0 items-center gap-2.5 px-3.5">
+        <Avatar name={isOps ? 'Operations' : current?.orgName ?? ''} size={24} tone={isOps ? 'ink' : 'muted'} />
+        <span className="min-w-0 flex-1 truncate text-base text-ink">{isOps ? 'Operations' : current?.orgName ?? ' '}</span>
+        {isOps && <span className="rounded-[5px] bg-ink px-1.5 py-px text-2xs text-white">Internal</span>}
       </div>
-      <nav className="flex-1 overflow-y-auto px-2.5 pt-1" aria-label="Primary">
+      <nav className="flex-1 overflow-y-auto px-2 pt-1" aria-label="Primary">
         {nav.map((g, gi) => (
-          <div key={gi} className={clsx(gi > 0 && 'mt-3 border-t border-line pt-3')}>
-            {g.label && <div className="px-2.5 pb-1.5 text-2xs text-ink-4">{g.label}</div>}
-            <div className="space-y-px">
+          <div key={gi} className={clsx(gi > 0 && 'mt-3 border-t border-hairline pt-3')}>
+            {g.label && <div className="px-2 pb-2 text-xs text-ink-4">{g.label}</div>}
+            <div className="space-y-1.5">
               {g.items.map((n) => (
                 <NavLink
                   key={n.to}
@@ -108,14 +112,14 @@ export default function Shell() {
                   end={n.end}
                   className={({ isActive }) =>
                     clsx(
-                      'flex h-8 items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 text-base transition-colors duration-100',
-                      isActive ? 'bg-fill-strong/70 text-ink' : 'text-ink-2 hover:bg-fill',
+                      'flex h-[30px] items-center gap-2.5 rounded-[var(--radius-control)] px-2 text-base transition-colors duration-100',
+                      isActive ? 'bg-[rgb(112_115_147/0.1)] text-ink' : 'text-ink-3 hover:bg-[rgb(112_115_147/0.06)] hover:text-ink',
                     )
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      <span className={isActive ? 'text-ink' : 'text-ink-4'}><n.icon size={17} /></span>
+                      <span className={isActive ? 'text-ink' : 'text-ink-4'}><n.icon size={16} /></span>
                       <span className="flex-1 truncate">{n.label}</span>
                       {focus === n.to && !isActive && <span className="h-1.5 w-1.5 rounded-full bg-accent" title="The guided demo continues here" aria-label="Next in the guided demo" />}
                       {!!n.count && <span className={clsx('tabular min-w-5 rounded-full px-1.5 text-center text-2xs leading-5', n.tone === 'bad' ? 'bg-bad-soft text-bad' : 'text-ink-4')}>{n.count}</span>}
@@ -127,25 +131,51 @@ export default function Shell() {
           </div>
         ))}
       </nav>
-      <div className="space-y-0.5 border-t border-line p-2.5">
-        <button onClick={() => intro.show()} className="flex h-8 w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 text-sm text-ink-3 hover:bg-fill">
+      <div className="space-y-1 border-t border-hairline p-2">
+        <button onClick={() => intro.show()} className="flex h-[30px] w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2 text-sm text-ink-3 hover:bg-[rgb(112_115_147/0.06)]">
           <IconInfo size={16} /> About this prototype
         </button>
-        <a href={REPO_URL} target="_blank" rel="noreferrer" className="flex h-8 w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 text-sm text-ink-3 hover:bg-fill">
+        <a href={REPO_URL} target="_blank" rel="noreferrer" className="flex h-[30px] w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2 text-sm text-ink-3 hover:bg-[rgb(112_115_147/0.06)]">
           <IconCode size={16} /> Source code
         </a>
+        <p className="px-2 pt-1 text-2xs leading-4 text-ink-4 2xl:hidden">Not affiliated with or endorsed by Mercury. No real money moves.</p>
       </div>
     </div>
   )
 
   return (
-    <div className={clsx('flex min-h-screen flex-col', isOps ? 'density-compact' : 'density-comfortable')}>
-      <Disclosure sandbox={sandbox} />
-
-      <div className="flex flex-1">
-        <div className="hidden w-[232px] shrink-0 border-r border-line bg-sidebar lg:block">
-          <aside className="sticky top-0 h-screen">{sidebar}</aside>
+    <div className={clsx('flex h-dvh flex-col overflow-hidden', isOps ? 'density-compact' : 'density-comfortable')}>
+      {/* Demo machinery lives in the dark banner; everything below it is the product. */}
+      <header className="flex min-h-12 shrink-0 items-center gap-2 bg-banner px-3 py-2 text-white sm:min-h-14 sm:gap-3 sm:px-5">
+        <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/25 sm:flex"><IconFlask size={14} /></span>
+        <div className="min-w-0 flex-1 leading-snug">
+          <span className="text-xs sm:text-base">Independent prototype built for Mercury • {sandbox ? 'Read-only data from Mercury’s sandbox' : 'Simulated data'}</span>
+          <span className="hidden text-sm text-[#b4b7c8] 2xl:inline"> · Not affiliated with or endorsed by Mercury. No real money moves.</span>
+          <button onClick={() => intro.show()} className="ml-3 hidden text-sm text-[#dddde5] underline decoration-white/40 underline-offset-4 hover:text-white xl:inline">About this prototype</button>
         </div>
+        {sim.data && (
+          <span className="hidden shrink-0 items-center gap-1.5 text-sm text-[#dddde5] xl:inline-flex" title="The demo runs on a simulated clock.">
+            <IconClock size={15} className="opacity-70" /> {fullDateTime(sim.data.now)}
+          </span>
+        )}
+        <button
+          onClick={() => dispatch(toggleSim())}
+          aria-expanded={simOpen}
+          className={clsx('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm transition-colors', simOpen ? 'bg-white text-ink' : 'bg-[rgb(180_183_200/0.12)] text-[#dddde5] hover:bg-[rgb(180_183_200/0.2)]')}
+        >
+          <IconFlask size={15} /> <span className="sr-only sm:not-sr-only">Simulation</span>
+          {sim.data && <span className={clsx('tabular', simOpen ? 'text-ink-4' : 'text-[#9d9da8]')}>{doneCount}/{sim.data.steps.length}</span>}
+        </button>
+        <PersonaMenu persona={persona} current={current} onPick={(id) => dispatch(setPersona(id))} />
+        {guideHidden && !sandbox && (
+          <button onClick={() => dispatch(setGuideHidden(false))} className="hidden h-8 shrink-0 items-center gap-1.5 rounded-full bg-accent px-3.5 text-sm text-white hover:bg-accent-hover sm:inline-flex">
+            <IconCompass size={15} /> Guided demo
+          </button>
+        )}
+      </header>
+
+      <div className="flex min-h-0 flex-1">
+        <aside className="hidden w-[220px] shrink-0 border-r border-[rgb(112_115_147/0.1)] bg-sidebar lg:block">{sidebar}</aside>
 
         {drawer && (
           <div className="anim-fade fixed inset-0 z-50 bg-[rgb(30_30_42/0.32)] lg:hidden" onMouseDown={(e) => e.target === e.currentTarget && setDrawer(false)}>
@@ -156,34 +186,40 @@ export default function Shell() {
           </div>
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-surface/95 px-3 backdrop-blur-[2px] sm:gap-3 sm:px-6">
+        <div ref={scroller} className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+          <div className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-1 bg-surface/95 px-2 backdrop-blur-[2px] sm:px-5">
             <button onClick={() => setDrawer(true)} aria-label="Open navigation" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-3 hover:bg-fill lg:hidden"><IconMenu size={18} /></button>
-            <div className="min-w-0 flex-1">
-              {sim.data && (
-                <div className="flex items-center gap-1.5 truncate text-sm text-ink-3" title="The demo runs on a simulated clock.">
-                  <IconClock size={15} className="shrink-0 text-ink-4" />
-                  <span className="truncate"><span className="hidden sm:inline">Simulated time · </span>{fullDateTime(sim.data.now)}</span>
-                </div>
-              )}
-            </div>
-            {guideHidden && !sandbox && (
-              <button onClick={() => dispatch(setGuideHidden(false))} className="hidden h-8 items-center gap-1.5 rounded-full px-3 text-sm text-ink-3 hover:bg-fill hover:text-ink sm:inline-flex">
-                <IconCompass size={15} /> Guided demo
+            <form
+              role="search"
+              className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-full px-2.5 text-ink-2 focus-within:bg-fill sm:max-w-[360px]"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const q = query.trim()
+                navigate(isOps ? `/ops/customers${q ? `?q=${encodeURIComponent(q)}` : ''}` : `/transactions${q ? `?q=${encodeURIComponent(q)}` : ''}`)
+                setQuery('')
+              }}
+            >
+              <IconSearch size={15} className="shrink-0 text-ink-3" />
+              <input
+                aria-label="Search for anything"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search for anything"
+                className="min-w-0 flex-1 bg-transparent text-base text-ink-2 placeholder:text-ink-2 focus:outline-none focus:placeholder:text-ink-5"
+              />
+            </form>
+            <div className="hidden flex-1 sm:block" />
+            {!isOps && !sandbox && current && (
+              <button onClick={() => setSending(true)} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-base text-ink-2 hover:bg-fill">
+                <IconTransfer size={16} className="text-ink-3" /> <span className="hidden sm:inline">Move money</span><span className="sr-only sm:hidden">Move money</span>
               </button>
             )}
-            <button
-              onClick={() => dispatch(toggleSim())}
-              aria-expanded={simOpen}
-              className={clsx('inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm transition-colors', simOpen ? 'bg-ink text-white' : 'bg-fill text-ink-2 hover:bg-fill-strong')}
-            >
-              <IconFlask size={15} /> <span className="sr-only sm:not-sr-only">Simulation</span>
-              {sim.data && <span className={clsx('tabular', simOpen ? 'text-white/70' : 'text-ink-4')}>{doneCount}/{sim.data.steps.length}</span>}
-            </button>
-            <PersonaMenu persona={persona} current={current} onPick={(id) => dispatch(setPersona(id))} />
-          </header>
+            <span className="ml-1 shrink-0" title={current ? `${current.name} · ${current.interface === 'ops' ? roleLabel(current) : current.orgName}` : undefined}>
+              <Avatar name={current?.name ?? '?'} size={32} tone={current?.interface === 'ops' ? 'ink' : 'accent'} />
+            </span>
+          </div>
 
-          <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pt-8 pb-36 sm:px-8">
+          <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pt-6 pb-36 sm:px-8">
             {ready && <Outlet />}
           </main>
         </div>
@@ -192,19 +228,7 @@ export default function Shell() {
       {ready && !sandbox && !guideHidden && <Guide />}
       {simOpen && <SimulationPanel />}
       {intro.open && <Intro onClose={intro.hide} />}
-    </div>
-  )
-}
-
-/** Persistent, quiet disclosure. Always visible, never the loudest thing on the screen. */
-function Disclosure({ sandbox }: { sandbox: boolean }) {
-  return (
-    <div className="flex min-h-7 items-center justify-center gap-1.5 border-b border-line bg-sidebar px-3 py-1 text-center text-2xs text-ink-3">
-      <IconFlask size={12} className="shrink-0 text-ink-4" />
-      <span>
-        Independent prototype built for Mercury • {sandbox ? 'Read-only data from Mercury’s sandbox (test environment)' : 'Simulated data'}
-        <span className="hidden text-ink-4 md:inline"> · Not affiliated with or endorsed by Mercury. No real money moves.</span>
-      </span>
+      {sending && <SendPayment onClose={() => setSending(false)} />}
     </div>
   )
 }
@@ -225,13 +249,10 @@ function PersonaMenu({ persona, current, onPick }: { persona: string; current?: 
       label="Switch persona"
       width={320}
       trigger={({ open, toggle }) => (
-        <button onClick={toggle} aria-expanded={open} aria-haspopup="menu" aria-label={`Viewing as ${current?.name ?? ''}. Switch persona`} className="flex h-9 items-center gap-2 rounded-full py-1 pr-2 pl-1 hover:bg-fill">
-          <Avatar name={current?.name ?? '?'} size={28} tone={current?.interface === 'ops' ? 'ink' : 'accent'} />
-          <span className="hidden min-w-0 text-left leading-tight md:block">
-            <span className="block max-w-[160px] truncate text-sm text-ink">{current?.name ?? ' '}</span>
-            <span className="block max-w-[160px] truncate text-2xs text-ink-4">{current ? (current.interface === 'ops' ? roleLabel(current) : current.orgName) : ' '}</span>
-          </span>
-          <IconChevronDown size={14} className="text-ink-4" />
+        <button onClick={toggle} aria-expanded={open} aria-haspopup="menu" aria-label={`Viewing as ${current?.name ?? ''}. Switch persona`} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-[rgb(180_183_200/0.12)] px-3 text-sm text-[#dddde5] hover:bg-[rgb(180_183_200/0.2)]">
+          <span className="sm:hidden">{current?.name.split(' ')[0] ?? ' '}</span>
+          <span className="hidden max-w-[220px] truncate sm:inline">Viewing as {current?.name ?? ' '}</span>
+          <IconChevronDown size={14} className="opacity-70" />
         </button>
       )}
     >

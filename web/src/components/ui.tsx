@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import { errorMessage } from '../app/api'
@@ -127,7 +127,7 @@ export function Notice({ tone = 'info', title, children, action, to, className }
     </>
   )
   const cls = clsx('flex items-start gap-3 rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3', className)
-  return to ? <Link to={to} className={clsx(cls, 'transition-colors hover:border-line-strong hover:bg-sidebar')}>{body}</Link> : <div className={cls}>{body}</div>
+  return to ? <Link to={to} className={clsx(cls, 'transition-colors hover:border-line-strong hover:bg-tint')}>{body}</Link> : <div className={cls}>{body}</div>
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -165,7 +165,7 @@ export function Button({ variant = 'secondary', size = 'md', className, ...rest 
         size === 'sm' ? 'h-7 px-3 text-sm' : size === 'lg' ? 'h-10 px-5 text-base' : 'h-8 px-3.5 text-base',
         variant === 'primary' && 'bg-accent text-white hover:bg-accent-hover active:bg-accent-hover',
         variant === 'secondary' && 'bg-fill text-ink-2 hover:bg-fill-strong',
-        variant === 'outline' && 'border border-line-strong bg-surface text-ink-2 hover:bg-sidebar',
+        variant === 'outline' && 'border border-line-strong bg-surface text-ink-2 hover:bg-tint',
         variant === 'ghost' && 'text-ink-3 hover:bg-fill hover:text-ink',
         variant === 'danger' && 'border border-line-strong bg-surface text-bad hover:border-bad/40 hover:bg-bad-soft',
         className,
@@ -174,13 +174,30 @@ export function Button({ variant = 'secondary', size = 'md', className, ...rest 
   )
 }
 
+/**
+  A labelled form control. The label points at the control by id rather than wrapping it: a wrapping
+  label makes a select's accessible name include its selected option ("To Brickyard Properties").
+  The control is found after render, so callers can pass a bare control or one inside a wrapper.
+*/
 export function Field({ label, children, hint, error }: { label: string; children: ReactNode; hint?: ReactNode; error?: boolean }) {
+  const id = useId()
+  const hintId = useId()
+  const box = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const control = box.current?.querySelector('input, select, textarea')
+    if (!control) return
+    control.id = id
+    if (hint) control.setAttribute('aria-describedby', hintId)
+    else control.removeAttribute('aria-describedby')
+    if (error) control.setAttribute('aria-invalid', 'true')
+    else control.removeAttribute('aria-invalid')
+  })
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-sm text-ink-3">{label}</span>
-      {children}
-      {hint && <span className={clsx('mt-1 block text-xs', error ? 'text-bad' : 'text-ink-4')}>{hint}</span>}
-    </label>
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm text-ink-3">{label}</label>
+      <div ref={box}>{children}</div>
+      {hint && <span id={hintId} className={clsx('mt-1 block text-xs', error ? 'text-bad' : 'text-ink-4')}>{hint}</span>}
+    </div>
   )
 }
 
@@ -324,7 +341,7 @@ export function Tabs<K extends string>({ tabs, value, onChange, label }: { tabs:
 
 /** A row of key figures separated by hairlines, as on a statement summary. Not boxed. */
 export function StatRow({ children, className, cols = 3 }: { children: ReactNode; className?: string; cols?: 3 | 4 | 6 }) {
-  return <div className={clsx('grid grid-cols-2 gap-x-8 gap-y-5 border-y border-line py-4 sm:grid-cols-3', cols === 4 && 'lg:grid-cols-4', cols === 6 && 'lg:grid-cols-6 lg:gap-x-6', className)}>{children}</div>
+  return <div className={clsx('grid grid-cols-2 gap-x-8 gap-y-5 border-y border-line py-4 sm:grid-cols-3', cols === 4 && 'lg:grid-cols-4', cols === 6 && 'xl:grid-cols-6 xl:gap-x-6', className)}>{children}</div>
 }
 
 export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'bad' | 'warn' | 'ok' }) {

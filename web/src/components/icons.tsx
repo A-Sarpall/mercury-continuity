@@ -41,3 +41,4 @@ export const IconCode = (p: P) => <svg {...base(p)}><path d="m8 8-4 4 4 4M16 8l4
 export const IconArrowRight = (p: P) => <svg {...base(p)}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 export const IconShield = (p: P) => <svg {...base(p)}><path d="M12 3.5 5 6.3v5.2c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6.3z" /></svg>
 export const IconBank = (p: P) => <svg {...base(p)}><path d="M3.5 9.5 12 4.5l8.5 5M5 10v7M9.7 10v7M14.3 10v7M19 10v7M3.5 19.5h17" /></svg>
+export const IconTransfer = (p: P) => <svg {...base(p)}><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4" /></svg>
